@@ -1,20 +1,20 @@
 ---
-// Interactive Singapore memory map. Two layouts:
-//  - "teaser" (Home): whole island, decade chips, one open memory card.
-//  - "full" (Through Our Eyes): filter bar, zooms into a ward, story panel with pager,
-//    decade scrubber; on mobile a bottom sheet.
+// Interactive Singapore memory map. No pins: wards are tinted by how many memories they hold,
+// with a small count badge on each. Picking a ward opens a panel with a photo grid of its
+// memories (paged), and each photo opens its story.
+//  - "teaser" (Home): whole island, decade chips, panel on the right (phones go to the full map).
+//  - "full" (Through Our Eyes): filter bar, zooms into the ward, panel on the right or a bottom sheet.
 import mapSvg from '../assets/sg-map.svg?raw';
-import { memories, decades, decadeOf, memoryPoint, wardLabel, titleCase, wardOrder } from '../data/memories';
+import { memories, decades, decadeOf, wardLabel, titleCase, wardOrder } from '../data/memories';
 
 interface Props { variant?: 'teaser' | 'full'; initialWard?: string }
 const { variant = 'teaser', initialWard } = Astro.props;
-const data = memories.map((m) => ({ ...m, decade: decadeOf(m.year), point: memoryPoint(m) }));
+const data = memories.map((m) => ({ ...m, decade: decadeOf(m.year) }));
 const allWards = [...wardOrder].sort();
 const events = [...new Set(memories.map((m) => m.event))].sort();
 const themes = [...new Set(memories.map((m) => m.theme))].sort();
-const first = data.find((m) => m.ward === initialWard) ?? data[0];
-const tagTone = ['tag--sun', 'tag--blue', ''];
 const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fromEntries(wardOrder.map((w) => [w, { label: wardLabel(w), name: titleCase(w) }])) };
+const uid = `mmap-${variant}`;
 ---
 <div class:list={['mmap', `mmap--${variant}`]} data-mmap data-config={JSON.stringify(config)} data-memories={JSON.stringify(data)}>
   {variant === 'full' && (
@@ -53,35 +53,13 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
     <div class="mmap__stage" data-stage>
       <div class="mmap__svg" data-svg set:html={mapSvg} />
       <div class="map-grain" aria-hidden="true"></div>
-      <div class="mmap__pins" data-pins>
-        {data.map((m) => (
-          <button class="pin" data-pin={m.id} aria-label={`${m.title}, ${m.year}, ${m.place}`}>
-            <img src={`/img/${m.photo}.jpg`} alt="" loading="lazy" />
-          </button>
-        ))}
-      </div>
+      <div class="mmap__badges" data-badges></div>
 
       {variant === 'teaser' && (
-        <>
-          <div class="mmap__chips" data-cover role="group" aria-label="Filter by decade">
-            {decades.map((d) => <button class="chip" data-decade={d.id} aria-pressed={d.id === 'all' ? 'true' : 'false'}>{d.label}</button>)}
-          </div>
-          <article class="mcard" data-card aria-live="polite">
-            <div class="mcard__photo"><img data-f="photo" src={`/img/${first.photo}.jpg`} alt="" /></div>
-            <div class="tags" data-f="tags">
-              <span class="tag tag--sun">{first.year}</span><span class="tag tag--blue">{first.place}</span><span class="tag">{first.theme}</span>
-            </div>
-            <h3 class="mcard__title" data-f="title">{first.title}</h3>
-            <p class="mcard__story" data-f="story">{first.story}</p>
-            <div class="mcard__foot">
-              <p class="mono" data-f="by">Shared by {first.sharedBy}, {first.place}</p>
-              <a class="arrow-btn" href={`/through-our-eyes?m=${first.id}`} data-f="link" aria-label="Read on the map"><img src="/img/arrow-ne-white.svg" alt="" /></a>
-            </div>
-          </article>
-          <p class="mmap__hint">Tap a ward or a photo to read its stories</p>
-        </>
+        <div class="mmap__chips" data-cover role="group" aria-label="Filter by decade">
+          {decades.map((d) => <button class="chip" data-decade={d.id} aria-pressed={d.id === 'all' ? 'true' : 'false'}>{d.label}</button>)}
+        </div>
       )}
-
       {variant === 'full' && (
         <>
           <div class="mmap__topbar" data-cover>
@@ -89,68 +67,87 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
             <p class="mmap__ward-chip" data-ward-chip></p>
             <a class="icon-btn mmap__list" href="#latest" aria-label="Jump to latest memories"><img src="/img/icon-menu.svg" alt="" /></a>
           </div>
-          <div class="mmap__mchips" role="group" aria-label="Filter by decade">
+          <div class="mmap__mchips" data-cover role="group" aria-label="Filter by decade">
             {decades.map((d) => <button class="chip" data-decade={d.id} aria-pressed={d.id === 'all' ? 'true' : 'false'}>{d.short}</button>)}
           </div>
-          <aside class="panel" data-card aria-live="polite">
-            <span class="panel__grab" aria-hidden="true"></span>
-            <div class="panel__head">
-              <h2 class="panel__ward" data-f="ward">Singapore</h2>
-              <p class="mono panel__count-m" data-f="count-m"></p>
-              <button class="icon-btn icon-btn--soft panel__back" data-reset aria-label="Show whole island"><img src="/img/arrow-w-ink.svg" alt="" /></button>
-            </div>
-            <div class="panel__body">
-              <div class="panel__photo"><img data-f="photo" src={`/img/${first.photo}.jpg`} alt="" /></div>
-              <div class="panel__copy">
-                <div class="tags" data-f="tags"></div>
-                <h3 class="panel__title" data-f="title">{first.title}</h3>
-                <p class="panel__story" data-f="story">{first.story}</p>
-                <p class="mono" data-f="by"></p>
-              </div>
-            </div>
-            <div class="panel__pager">
-              <a class="cta cta--blue panel__read" data-f="link" href="#latest"><span class="cta__pill">Read story<img class="cta__icon" src="/img/arrow-ne-white.svg" alt="" /></span></a>
-              <button class="round-btn panel__prev" data-prev aria-label="Previous memory"><img src="/img/arrow-w-white.svg" alt="" /></button>
-              <button class="round-btn" data-next aria-label="Next memory"><img src="/img/arrow-e-white.svg" alt="" /></button>
-            </div>
-          </aside>
           <div class="mmap__scrubber" data-cover aria-hidden="true">
             {[1957, 1967, 1977, 1987, 1997, 2007, 2017, 2027].map((y) => <span data-year={y}>{y}</span>)}
           </div>
-          <p class="mmap__empty" data-empty hidden>No memories match these filters yet. <a href="/submit">Be the first to add one.</a></p>
         </>
       )}
+
+      <aside class="panel" data-panel data-cover aria-labelledby={`${uid}-title`}>
+        <span class="panel__grab" aria-hidden="true"></span>
+        <div class="panel__head">
+          <div class="panel__heading">
+            <h2 class="panel__ward" id={`${uid}-title`} data-p="title" tabindex="-1">All of Singapore</h2>
+            <p class="mono panel__count" data-p="count"></p>
+          </div>
+          <button class="icon-btn icon-btn--soft panel__back" data-reset aria-label="Show whole island"><img src="/img/arrow-w-ink.svg" alt="" /></button>
+        </div>
+
+        <div class="panel__view" data-view="wards">
+          <p class="panel__intro">Pick a ward on the map, or from this list, to see its photos.</p>
+          <ul class="wardlist" data-wardlist></ul>
+        </div>
+
+        <div class="panel__view" data-view="grid" hidden>
+          <ul class="pgrid" data-grid></ul>
+          <button class="more" data-more hidden>Show more</button>
+          {variant === 'teaser' && <a class="cta cta--ink cta--md panel__open" data-open href="/through-our-eyes"><span class="cta__pill">Open on the full map<img class="cta__icon" src="/img/arrow-ne-white.svg" alt="" /></span></a>}
+        </div>
+
+        <div class="panel__view" data-view="detail" hidden>
+          <button class="backlink" data-back><img src="/img/arrow-w-ink.svg" alt="" width="16" height="16" /><span data-p="back">All photos</span></button>
+          <div class="detail__photo"><img data-d="photo" src="" alt="" /></div>
+          <div class="tags" data-d="tags"></div>
+          <h3 class="detail__title" data-d="title" tabindex="-1"></h3>
+          <p class="detail__story" data-d="story"></p>
+          <p class="mono" data-d="by"></p>
+          <div class="detail__pager">
+            <button class="round-btn" data-step="-1" aria-label="Previous memory"><img src="/img/arrow-w-white.svg" alt="" /></button>
+            <span class="mono" data-d="pos"></span>
+            <button class="round-btn" data-step="1" aria-label="Next memory"><img src="/img/arrow-e-white.svg" alt="" /></button>
+            {variant === 'teaser' && <a class="arrow-btn detail__open" data-d="link" href="/through-our-eyes" aria-label="Read on the full map"><img src="/img/arrow-ne-white.svg" alt="" /></a>}
+          </div>
+        </div>
+
+        <p class="panel__empty" data-p="empty" hidden>No memories match these filters yet. <a href="/submit">Be the first to add one.</a></p>
+        <p class="visually-hidden" role="status" data-p="status"></p>
+      </aside>
+      {variant === 'teaser' && <p class="mmap__hint">Tap a ward to see its photos</p>}
     </div>
   </div>
 </div>
 
 <script>
-  type M = { id: string; title: string; story: string; year: number; ward: string; place: string; event: string; theme: string; photo: string; sharedBy: string; decade: string; point: [number, number] };
+  type M = { id: string; title: string; story: string; year: number; ward: string; place: string; event: string; theme: string; photo: string; sharedBy: string; decade: string };
   type Cfg = { variant: 'teaser' | 'full'; initialWard: string | null; wardNames: Record<string, { label: string; name: string }> };
 
   const FULL: [number, number, number, number] = [0, -10, 1000, 666];
+  const PAGE = 12;
   const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+  const plural = (n: number) => `${n} ${n === 1 ? 'memory' : 'memories'}`;
 
   document.querySelectorAll<HTMLElement>('[data-mmap]').forEach((root) => {
     const cfg: Cfg = JSON.parse(root.dataset.config!);
     const all: M[] = JSON.parse(root.dataset.memories!);
+    const isFull = cfg.variant === 'full';
     const stage = root.querySelector<HTMLElement>('[data-stage]')!;
     const svg = root.querySelector<SVGSVGElement>('[data-svg] svg')!;
-    const pins = new Map<string, HTMLButtonElement>();
-    root.querySelectorAll<HTMLButtonElement>('[data-pin]').forEach((p) => pins.set(p.dataset.pin!, p));
-    const card = root.querySelector<HTMLElement>('[data-card]')!;
-    const f = (k: string) => card.querySelector<HTMLElement>(`[data-f="${k}"]`);
-    const isFull = cfg.variant === 'full';
+    const badgeLayer = root.querySelector<HTMLElement>('[data-badges]')!;
+    const panel = root.querySelector<HTMLElement>('[data-panel]')!;
+    const P = (k: string) => panel.querySelector<HTMLElement>(`[data-p="${k}"]`)!;
+    const D = (k: string) => panel.querySelector<HTMLElement>(`[data-d="${k}"]`)!;
+    const views = { wards: panel.querySelector<HTMLElement>('[data-view="wards"]')!, grid: panel.querySelector<HTMLElement>('[data-view="grid"]')!, detail: panel.querySelector<HTMLElement>('[data-view="detail"]')! };
     const mobile = () => window.matchMedia('(max-width: 760px)').matches;
+    const name = (w: string) => cfg.wardNames[w]?.name ?? w;
 
     svg.removeAttribute('width'); svg.removeAttribute('height');
     svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
     const wardPaths = new Map<string, SVGPathElement>();
-    svg.querySelectorAll<SVGPathElement>('[data-ward]').forEach((p) => {
-      wardPaths.set(p.dataset.ward!, p);
-      p.setAttribute('tabindex', '-1');
-    });
-
+    svg.querySelectorAll<SVGPathElement>('[data-ward]').forEach((p) => { wardPaths.set(p.dataset.ward!, p); p.setAttribute('tabindex', '-1'); });
 
     // Hover outline: a copy of the hovered ward drawn on top, so neighbours never cover its edge.
     const firstWard = svg.querySelector<SVGPathElement>('[data-ward]');
@@ -158,21 +155,37 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
       const hover = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       hover.setAttribute('class', 'ward-hover'); hover.setAttribute('aria-hidden', 'true');
       firstWard.parentNode!.appendChild(hover);
-      svg.querySelectorAll<SVGPathElement>('[data-ward]').forEach((p) => {
+      wardPaths.forEach((p) => {
         p.addEventListener('pointerenter', () => { hover.setAttribute('d', p.getAttribute('d')!); hover.parentNode!.appendChild(hover); hover.classList.add('is-on'); });
         p.addEventListener('pointerleave', () => hover.classList.remove('is-on'));
       });
     }
-    let focusWard: string | null = null; // teaser only: the ward last clicked
-    const state = { decade: 'all', ward: cfg.initialWard as string | null, event: '', theme: '', current: '' };
+
+    // A point inside each ward for its count badge (bounding-box centre, or the nearest point inside).
+    const anchor = new Map<string, [number, number]>();
+    wardPaths.forEach((p, w) => {
+      const b = p.getBBox(); const pt = svg.createSVGPoint();
+      let best: [number, number] = [b.x + b.width / 2, b.y + b.height / 2]; let bestD = Infinity;
+      pt.x = best[0]; pt.y = best[1];
+      if (!p.isPointInFill(pt)) {
+        for (let i = 1; i < 16; i++) for (let j = 1; j < 16; j++) {
+          pt.x = b.x + (b.width * i) / 16; pt.y = b.y + (b.height * j) / 16;
+          if (!p.isPointInFill(pt)) continue;
+          const d = Math.hypot(pt.x - best[0], pt.y - best[1]); if (d < bestD) { bestD = d; best = [pt.x, pt.y]; }
+        }
+      }
+      anchor.set(w, best);
+    });
+
+    const state = { decade: 'all', ward: cfg.initialWard as string | null, event: '', theme: '', current: '', shown: PAGE };
     const params = new URLSearchParams(location.search);
-    if (isFull && params.get('m')) { const m = all.find((x) => x.id === params.get('m')); if (m) { state.ward = m.ward; state.current = m.id; } }
     if (isFull && params.get('ward')) state.ward = params.get('ward');
+    if (isFull && params.get('m')) { const m = all.find((x) => x.id === params.get('m')); if (m) { state.ward = m.ward; state.current = m.id; } }
 
     // ---- viewBox animation ----
     let vb: number[] = FULL.slice();
     let anim = 0;
-    const setVB = (v: number[]) => { vb = v; svg.setAttribute('viewBox', v.map((n) => n.toFixed(2)).join(' ')); placePins(); };
+    const setVB = (v: number[]) => { vb = v; svg.setAttribute('viewBox', v.map((n) => n.toFixed(2)).join(' ')); placeBadges(); };
     const animateTo = (target: number[]) => {
       cancelAnimationFrame(anim);
       const from = vb.slice(); const t0 = performance.now(); const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650;
@@ -186,7 +199,6 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
     const targetFor = (ward: string | null) => {
       const r = stage.getBoundingClientRect(); const aspect = r.width / r.height;
       if (!isFull) {
-        // Home: island sits left of the memory card, as in the design.
         if (mobile()) return [40, 80, 940, 940 / aspect];
         const w = 1388; return [0, -153, w, w / aspect];
       }
@@ -194,173 +206,192 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
       const p = wardPaths.get(ward); let cx = 500, cy = 323;
       if (p) { const b = p.getBBox(); cx = b.x + b.width / 2; cy = b.y + b.height / 2; }
       const w = mobile() ? 300 : 648; const h = w / aspect;
-      // ward sits left of the story panel on desktop, above the sheet on mobile
-      return mobile() ? [cx - w / 2, cy - h * 0.32, w, h] : [cx - w * 0.33, cy - h * 0.5, w, h];
+      return mobile() ? [cx - w / 2, cy - h * 0.3, w, h] : [cx - w * 0.33, cy - h * 0.5, w, h];
     };
-
-    function placePins() {
-      const ctm = svg.getScreenCTM(); if (!ctm) return;
-      const sr = stage.getBoundingClientRect();
-      const pt = svg.createSVGPoint();
-      const pos = all.map((m) => {
-        const el = pins.get(m.id)!; pt.x = m.point[0]; pt.y = m.point[1];
-        const s = pt.matrixTransform(ctm);
-        return { el, x: s.x - sr.left, y: s.y - sr.top, r: el.offsetWidth / 2, on: !el.classList.contains('is-hidden') };
-      });
-      // Nudge overlapping pins apart so every pin can be seen, clicked and focused (WCAG 2.4.11, 2.5.8).
-      const live = pos.filter((p) => p.on);
-      for (let it = 0; it < 12; it++) {
-        let moved = false;
-        for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
-          const a = live[i], b = live[j];
-          let dx = b.x - a.x, dy = b.y - a.y; let d = Math.hypot(dx, dy);
-          const min = a.r + b.r + 4;
-          if (d >= min) continue;
-          if (d < 0.01) { dx = 1; dy = 0; d = 1; }
-          const push = (min - d) / 2; const ux = dx / d, uy = dy / d;
-          a.x -= ux * push; a.y -= uy * push; b.x += ux * push; b.y += uy * push; moved = true;
-        }
-        if (!moved) break;
-      }
-      // Areas that cover the map: the memory card or story panel.
-      const covers = [...root.querySelectorAll<HTMLElement>('[data-card], [data-cover]')]
-        .filter((c) => stage.contains(c) || c.offsetParent).map((c) => c.getBoundingClientRect())
-        .filter((c) => c.width > 0).map((c) => ({ l: c.left - sr.left, t: c.top - sr.top, r: c.right - sr.left, b: c.bottom - sr.top }));
-      pos.forEach((p) => {
-        p.el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`;
-        const outside = p.x < p.r || p.y < p.r || p.x > sr.width - p.r || p.y > sr.height - p.r;
-        const covered = covers.some((c) => p.x + p.r > c.l && p.x - p.r < c.r && p.y + p.r > c.t && p.y - p.r < c.b);
-        const off = outside || covered;
-        p.el.classList.toggle('is-off', p.on && off);
-        p.el.tabIndex = p.on && !off ? 0 : -1;
-      });
-    }
 
     // ---- filtering ----
     const visible = () => all.filter((m) =>
       (state.decade === 'all' || m.decade === state.decade) &&
       (!state.event || m.event === state.event) &&
       (!state.theme || m.theme === state.theme));
-    const inScope = () => visible().filter((m) => !isFull || !state.ward || m.ward === state.ward);
+    const inWard = () => visible().filter((m) => m.ward === state.ward);
+    const countsNow = () => { const c = new Map<string, number>(); visible().forEach((m) => c.set(m.ward, (c.get(m.ward) ?? 0) + 1)); return c; };
 
-    const toneFor = (i: number) => ['tag--sun', 'tag--blue', ''][i] ?? '';
-    function renderCard() {
-      const list = inScope();
-      const m = list.find((x) => x.id === state.current) ?? list[0];
-      const empty = root.querySelector<HTMLElement>('[data-empty]');
-      if (empty) empty.hidden = list.length > 0;
-      card.classList.toggle('is-empty', !m);
-      if (!m) { if (f('ward')) f('ward')!.textContent = state.ward ? cfg.wardNames[state.ward]?.name ?? '' : 'Singapore'; return; }
-      state.current = m.id;
-      const idx = list.indexOf(m);
-      card.classList.remove('is-swap'); void card.offsetWidth; card.classList.add('is-swap');
-      (f('photo') as HTMLImageElement).src = `/img/${m.photo}.jpg`;
-      f('title')!.textContent = m.title;
-      f('story')!.textContent = m.story;
-      const tags = isFull ? [String(m.year), m.event, m.theme] : [String(m.year), m.place, m.theme];
-      f('tags')!.innerHTML = tags.map((t, i) => `<span class="tag ${toneFor(i)}">${t}</span>`).join('');
-      if (isFull) {
-        f('ward')!.textContent = state.ward ? cfg.wardNames[state.ward]?.name ?? m.place : 'Singapore';
-        f('by')!.textContent = `Shared by ${m.sharedBy} · ${idx + 1} of ${list.length}`;
-        f('count-m')!.textContent = `${idx + 1} of ${list.length}`;
-        (f('link') as HTMLAnchorElement).href = `#memory-${m.id}`;
-      } else {
-        f('by')!.textContent = `Shared by ${m.sharedBy}, ${m.place}`;
-        (f('link') as HTMLAnchorElement).href = `/through-our-eyes?m=${m.id}`;
-      }
-      const prev = root.querySelector<HTMLButtonElement>('[data-prev]'); const next = root.querySelector<HTMLButtonElement>('[data-next]');
-      if (prev) prev.disabled = list.length < 2; if (next) next.disabled = list.length < 2;
-      pins.forEach((el, id) => el.classList.toggle('is-selected', id === m.id));
-      // scrubber
-      root.querySelectorAll<HTMLElement>('[data-year]').forEach((s) => {
-        const y = +s.dataset.year!; s.classList.toggle('is-on', Math.abs(m.year - y) < 10);
+    // ---- count badges: the subtle cue of where memories are, and the keyboard route to each ward ----
+    const badges = new Map<string, HTMLButtonElement>();
+    function renderBadges(counts: Map<string, number>) {
+      badgeLayer.innerHTML = ''; badges.clear();
+      counts.forEach((n, w) => {
+        const b = document.createElement('button');
+        b.className = 'badge'; b.type = 'button'; b.dataset.badge = w; b.textContent = String(n);
+        b.setAttribute('aria-label', `${name(w)}, ${plural(n)}`);
+        b.classList.toggle('is-active', w === state.ward);
+        b.addEventListener('click', () => chooseWard(w, true));
+        badgeLayer.appendChild(b); badges.set(w, b);
       });
+      placeBadges();
+    }
+    function placeBadges() {
+      const ctm = svg.getScreenCTM(); if (!ctm) return;
+      const sr = stage.getBoundingClientRect(); const pt = svg.createSVGPoint();
+      const pos = [...badges].map(([w, el]) => {
+        const a = anchor.get(w) ?? [500, 323]; pt.x = a[0]; pt.y = a[1]; const s = pt.matrixTransform(ctm);
+        return { el, x: s.x - sr.left, y: s.y - sr.top, r: Math.max(el.offsetWidth, 28) / 2 };
+      });
+      // Nudge overlapping badges apart so each can be seen, clicked and focused.
+      for (let it = 0; it < 10; it++) {
+        let moved = false;
+        for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) {
+          const a = pos[i], b = pos[j]; let dx = b.x - a.x, dy = b.y - a.y; let d = Math.hypot(dx, dy);
+          const min = a.r + b.r + 4; if (d >= min) continue;
+          if (d < 0.01) { dx = 1; dy = 0; d = 1; }
+          const push = (min - d) / 2; a.x -= (dx / d) * push; a.y -= (dy / d) * push; b.x += (dx / d) * push; b.y += (dy / d) * push; moved = true;
+        }
+        if (!moved) break;
+      }
+      const covers = [...root.querySelectorAll<HTMLElement>('[data-cover], .mmap__hint')].map((c) => c.getBoundingClientRect()).filter((c) => c.width > 0)
+        .map((c) => ({ l: c.left - sr.left, t: c.top - sr.top, r: c.right - sr.left, b: c.bottom - sr.top }));
+      pos.forEach((p) => {
+        p.el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`;
+        const outside = p.x < p.r || p.y < p.r || p.x > sr.width - p.r || p.y > sr.height - p.r;
+        const covered = covers.some((c) => p.x + p.r > c.l && p.x - p.r < c.r && p.y + p.r > c.t && p.y - p.r < c.b);
+        p.el.classList.toggle('is-off', outside || covered);
+        p.el.tabIndex = outside || covered ? -1 : 0;
+      });
+    }
+
+    // ---- panel ----
+    const show = (v: 'wards' | 'grid' | 'detail') => (Object.keys(views) as (keyof typeof views)[]).forEach((k) => (views[k].hidden = k !== v));
+    function renderPanel(counts: Map<string, number>) {
+      const total = visible().length;
+      const empty = P('empty');
+      root.classList.toggle('is-zoomed', !!state.ward);
+      if (!state.ward) {
+        P('title').textContent = isFull ? 'All of Singapore' : 'Through our eyes';
+        P('count').textContent = `${plural(total)} in ${counts.size} ${counts.size === 1 ? 'ward' : 'wards'}`;
+        const list = [...counts].sort((a, b) => b[1] - a[1] || name(a[0]).localeCompare(name(b[0])));
+        const ul = panel.querySelector<HTMLElement>('[data-wardlist]')!;
+        ul.innerHTML = list.map(([w, n]) => `<li><button type="button" data-pick="${esc(w)}"><span>${esc(name(w))}</span><span class="mono">${n}</span></button></li>`).join('');
+        ul.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => chooseWard(b.dataset.pick!, true)));
+        empty.hidden = total > 0; show('wards'); views.wards.hidden = total === 0;
+        return;
+      }
+      const list = inWard();
+      P('title').textContent = name(state.ward);
+      P('count').textContent = plural(list.length);
+      empty.hidden = list.length > 0;
+      const open = panel.querySelector<HTMLAnchorElement>('[data-open]'); if (open) open.href = `/through-our-eyes?ward=${encodeURIComponent(state.ward)}`;
+      const m = list.find((x) => x.id === state.current);
+      if (m) return renderDetail(m, list);
+      state.current = '';
+      const grid = panel.querySelector<HTMLElement>('[data-grid]')!;
+      grid.innerHTML = list.slice(0, state.shown).map((x) => `<li><button type="button" class="pthumb" data-open-m="${x.id}" aria-label="${esc(x.title)}, ${x.year}"><img src="/img/${x.photo}.jpg" alt="" loading="lazy" /><span class="pthumb__year mono">${x.year}</span></button></li>`).join('');
+      grid.querySelectorAll<HTMLButtonElement>('[data-open-m]').forEach((b) => b.addEventListener('click', () => { state.current = b.dataset.openM!; render(false); D('title').focus({ preventScroll: true }); }));
+      const more = panel.querySelector<HTMLButtonElement>('[data-more]')!;
+      const left = list.length - state.shown; more.hidden = left <= 0; more.textContent = `Show ${Math.min(PAGE, left)} more (${left} left)`;
+      show('grid'); views.grid.hidden = list.length === 0;
+      root.querySelectorAll<HTMLElement>('[data-year]').forEach((s) => s.classList.remove('is-on'));
+    }
+    function renderDetail(m: M, list: M[]) {
+      const i = list.indexOf(m);
+      (D('photo') as HTMLImageElement).src = `/img/${m.photo}.jpg`;
+      D('tags').innerHTML = [[String(m.year), 'tag--sun'], [m.event, 'tag--blue'], [m.theme, '']].map(([t, c]) => `<span class="tag ${c}">${esc(t)}</span>`).join('');
+      D('title').textContent = m.title; D('story').textContent = m.story;
+      D('by').textContent = `Shared by ${m.sharedBy}, ${m.place}`;
+      D('pos').textContent = `${i + 1} of ${list.length}`;
+      P('back').textContent = `All ${list.length} photos`;
+      const link = panel.querySelector<HTMLAnchorElement>('[data-d="link"]'); if (link) link.href = `/through-our-eyes?m=${m.id}`;
+      panel.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => (b.disabled = list.length < 2));
+      root.querySelectorAll<HTMLElement>('[data-year]').forEach((s) => s.classList.toggle('is-on', Math.abs(m.year - +s.dataset.year!) < 10));
+      show('detail');
     }
 
     function render(zoom = true) {
-      const vis = new Set(visible().map((m) => m.id));
-      pins.forEach((el, id) => { el.classList.toggle('is-hidden', !vis.has(id)); el.tabIndex = vis.has(id) ? 0 : -1; });
-      placePins();
-      const counts = new Map<string, number>();
-      visible().forEach((m) => counts.set(m.ward, (counts.get(m.ward) ?? 0) + 1));
+      const counts = countsNow();
+      const max = Math.max(1, ...counts.values());
       wardPaths.forEach((p, w) => {
-        const on = w === (isFull ? state.ward : focusWard);
-        p.classList.toggle('is-active', on);
-        if (on) { p.parentNode!.appendChild(p); const h = p.parentNode!.querySelector('.ward-hover'); if (h) p.parentNode!.appendChild(h); } // keep its outline above its neighbours
-        p.classList.toggle('has-memories', counts.has(w));
+        const n = counts.get(w) ?? 0; const r = n / max;
+        p.dataset.level = n === 0 ? '0' : r >= .75 ? '4' : r >= .5 ? '3' : r >= .25 ? '2' : '1';
+        const on = w === state.ward; p.classList.toggle('is-active', on);
+        if (on) { p.parentNode!.appendChild(p); const h = p.parentNode!.querySelector('.ward-hover'); if (h) p.parentNode!.appendChild(h); }
       });
       root.querySelectorAll<HTMLElement>('[data-decade]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.decade === state.decade)));
       const chip = root.querySelector<HTMLElement>('[data-ward-chip]');
-      if (chip) {
-        const n = state.ward ? counts.get(state.ward) ?? 0 : visible().length;
-        chip.textContent = state.ward ? `${cfg.wardNames[state.ward]?.label ?? state.ward} · ${n} ${n === 1 ? 'memory' : 'memories'}` : `All of Singapore · ${n} memories`;
-        chip.dataset.short = state.ward ? cfg.wardNames[state.ward]?.label ?? '' : 'All of Singapore';
-      }
+      if (chip) chip.textContent = state.ward ? `${cfg.wardNames[state.ward]?.label ?? state.ward} · ${plural(counts.get(state.ward) ?? 0)}` : `All of Singapore · ${plural(visible().length)}`;
       const sel = root.querySelector<HTMLSelectElement>('select[data-filter="ward"]'); if (sel) sel.value = state.ward ?? '';
-      root.classList.toggle('is-zoomed', !!state.ward);
-      renderCard();
+      renderPanel(counts);
+      renderBadges(counts);
       if (zoom && isFull) animateTo(targetFor(state.ward));
+    }
+    const announce = () => { P('status').textContent = state.ward ? `${name(state.ward)}: ${plural(inWard().length)}` : `${plural(visible().length)} across Singapore`; };
+
+    function chooseWard(w: string | null, focusPanel = false) {
+      if (!isFull && mobile() && w) { location.href = `/through-our-eyes?ward=${encodeURIComponent(w)}`; return; }
+      state.ward = w; state.current = ''; state.shown = PAGE;
+      render(true); announce();
+      if (focusPanel) P('title').focus({ preventScroll: true });
     }
 
     // ---- events ----
-    root.querySelectorAll<HTMLButtonElement>('[data-decade]').forEach((b) => b.addEventListener('click', () => { state.decade = b.dataset.decade!; state.current = ''; render(false); }));
+    root.querySelectorAll<HTMLButtonElement>('[data-decade]').forEach((b) => b.addEventListener('click', () => { state.decade = b.dataset.decade!; state.current = ''; state.shown = PAGE; render(false); announce(); }));
     root.querySelectorAll<HTMLSelectElement>('select[data-filter]').forEach((s) => s.addEventListener('change', () => {
       const k = s.dataset.filter as 'ward' | 'event' | 'theme';
-      if (k === 'ward') state.ward = s.value || null; else state[k] = s.value;
-      state.current = ''; render(k === 'ward');
+      if (k === 'ward') return chooseWard(s.value || null);
+      state[k] = s.value; state.current = ''; state.shown = PAGE; render(false); announce();
     }));
-    pins.forEach((el, id) => el.addEventListener('click', () => {
-      const m = all.find((x) => x.id === id)!; const wardChanged = isFull && state.ward !== m.ward;
-      if (isFull) state.ward = m.ward; state.current = id; render(wardChanged);
+    wardPaths.forEach((p, w) => p.addEventListener('click', () => chooseWard(state.ward === w && !isFull ? null : w)));
+    root.querySelectorAll('[data-reset]').forEach((b) => b.addEventListener('click', () => chooseWard(null, true)));
+    panel.querySelector('[data-more]')!.addEventListener('click', () => {
+      const first = state.shown; state.shown += PAGE; render(false);
+      panel.querySelectorAll<HTMLButtonElement>('[data-open-m]')[first]?.focus();
+    });
+    panel.querySelector('[data-back]')!.addEventListener('click', () => {
+      const id = state.current; state.current = ''; const i = inWard().findIndex((x) => x.id === id);
+      if (i >= state.shown) state.shown = Math.ceil((i + 1) / PAGE) * PAGE;
+      render(false); panel.querySelector<HTMLButtonElement>(`[data-open-m="${id}"]`)?.focus();
+    });
+    panel.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => {
+      const list = inWard(); const i = list.findIndex((x) => x.id === state.current);
+      state.current = list[(i + +b.dataset.step! + list.length) % list.length].id; render(false);
     }));
-    wardPaths.forEach((p, w) => p.addEventListener('click', () => {
-      if (!isFull) { focusWard = w; const m = visible().find((x) => x.ward === w); if (m) state.current = m.id; render(false); return; }
-      state.ward = w; state.current = ''; render();
-    }));
-    root.querySelectorAll('[data-reset]').forEach((b) => b.addEventListener('click', () => { state.ward = null; state.current = ''; render(); }));
-    const page = (d: number) => { const list = inScope(); if (!list.length) return; const i = list.findIndex((x) => x.id === state.current); state.current = list[(i + d + list.length) % list.length].id; renderCard(); };
-    root.querySelector('[data-prev]')?.addEventListener('click', () => page(-1));
-    root.querySelector('[data-next]')?.addEventListener('click', () => page(1));
 
     setVB(targetFor(state.ward));
     render(false);
+    if (state.current) D('title').focus({ preventScroll: true });
     new ResizeObserver(() => { cancelAnimationFrame(anim); setVB(targetFor(state.ward)); }).observe(stage);
-    window.addEventListener('scroll', placePins, { passive: true });
+    window.addEventListener('scroll', placeBadges, { passive: true });
   });
 </script>
 
 <style>
   .mmap { position: relative; }
-  .mmap__stage { position: relative; background: var(--blue-soft); border-radius: 32px; overflow: hidden; height: calc(820 * var(--u)); min-height: 420px; }
-  .mmap--full .mmap__stage { height: calc(860 * var(--u)); min-height: 560px; }
+  .mmap__stage { position: relative; background: var(--blue-soft); border-radius: 32px; overflow: hidden; height: calc(820 * var(--u)); min-height: 520px; }
+  .mmap--full .mmap__stage { height: calc(860 * var(--u)); min-height: 600px; }
   .mmap__svg, .mmap__svg :global(svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .mmap__svg :global([data-ward]) { fill: var(--paper-deep); stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill .25s ease; }
-  .mmap__svg :global([data-ward].is-wp) { fill: var(--blue); }
-  .mmap__svg :global([data-ward]:hover) { fill: #fde0c8; }
-  .mmap__svg :global([data-ward].is-wp:hover) { fill: #6a70e6; }
-  .mmap--full .mmap__svg :global([data-ward].is-wp) { fill: var(--paper-deep); }
-  .mmap--full .mmap__svg :global([data-ward].is-wp:hover) { fill: #fde0c8; }
-  .mmap__svg :global([data-ward]) { outline: none; transition: fill .25s ease, stroke .2s ease, stroke-width .2s ease; }
+
+  /* Wards: tinted by how many memories they hold (level 0 to 4). WP wards carry a blue edge. */
+  .mmap__svg :global([data-ward]) { fill: var(--paper-deep); stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; outline: none; transition: fill .25s ease, stroke .2s ease, stroke-width .2s ease; }
+  .mmap__svg :global([data-ward][data-level="1"]) { fill: #fde7d2; }
+  .mmap__svg :global([data-ward][data-level="2"]) { fill: #fcdab6; }
+  .mmap__svg :global([data-ward][data-level="3"]) { fill: #fbcc98; }
+  .mmap__svg :global([data-ward][data-level="4"]) { fill: #f9bd7a; }
+  .mmap__svg :global([data-ward].is-wp) { stroke: var(--blue); stroke-width: 2; }
+  .mmap__svg :global([data-ward]:hover) { filter: brightness(.95); }
+  .mmap__svg :global([data-ward].is-active) { fill: var(--blue); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
   .mmap__svg :global(.ward-hover) { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; opacity: 0; transition: opacity .15s ease; }
   .mmap__svg :global(.ward-hover.is-on) { opacity: 1; }
-  .mmap__svg :global([data-ward].is-active) { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
-  .mmap--teaser .mmap__svg :global([data-ward].is-active:not(.is-wp)) { fill: #fde0c8; }
-  .mmap--full .mmap__svg :global([data-ward].is-active) { fill: var(--blue); }
 
-  .mmap__pins { position: absolute; inset: 0; pointer-events: none; }
-  .pin {
-    position: absolute; left: 0; top: 0; width: 60px; height: 60px; padding: 4px; border: 0; border-radius: 999px;
-    background: var(--white); box-shadow: 0 6px 14px rgba(0, 0, 0, .18); pointer-events: auto; cursor: pointer;
-    transition: width .25s ease, height .25s ease, background .25s ease, opacity .25s ease;
+  /* Count badges */
+  .mmap__badges { position: absolute; inset: 0; pointer-events: none; }
+  .mmap__badges :global(.badge) {
+    position: absolute; left: 0; top: 0; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 999px; border: 0;
+    background: var(--white); color: var(--ink); font-family: var(--mono); font-weight: 700; font-size: 12px; line-height: 28px;
+    box-shadow: 0 2px 8px rgba(17, 17, 17, .18); pointer-events: auto; cursor: pointer; transition: background .2s ease, color .2s ease;
   }
-  .pin img { width: 100%; height: 100%; border-radius: 999px; object-fit: cover; transition: transform .25s ease; }
-  .pin:hover img { transform: scale(1.06); }
-  .pin.is-selected { width: 84px; height: 84px; background: var(--sun); z-index: 2; }
-  .pin.is-hidden { opacity: 0; pointer-events: none; }
-  .pin.is-off { visibility: hidden; }
-  .pin:focus-visible { z-index: 3; }
-  .mmap--full .pin { width: 64px; height: 64px; }
-  .mmap--full .pin.is-selected { width: 96px; height: 96px; }
+  .mmap__badges :global(.badge:hover) { background: var(--ink); color: var(--white); }
+  .mmap__badges :global(.badge.is-active) { background: var(--ink); color: var(--white); }
+  .mmap__badges :global(.badge.is-off) { visibility: hidden; }
+  .mmap__badges :global(.badge:focus-visible) { z-index: 2; }
 
   .chip {
     display: inline-flex; align-items: center; gap: 8px; padding: 16px 24px; border-radius: 999px; border: 0; background: var(--white);
@@ -376,26 +407,64 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
   .chip--select select { appearance: none; border: 0; background: transparent; font: inherit; text-transform: uppercase; letter-spacing: inherit; padding: 16px 48px 16px 24px; cursor: pointer; border-radius: 999px; }
   .chip--select img { position: absolute; right: 18px; width: 18px; height: 18px; pointer-events: none; }
 
-  /* ---- teaser (Home) ---- */
-  .mmap__chips { position: absolute; left: 32px; top: 32px; display: flex; gap: 8px; flex-wrap: wrap; }
-  .mcard {
-    position: absolute; left: calc(918 * var(--u)); top: calc(124 * var(--u)); width: 380px; transform: rotate(3deg);
-    background: var(--white); border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 16px;
+  /* Panel */
+  .panel {
+    position: absolute; right: 28px; top: 28px; max-height: calc(100% - 56px); width: 440px; overflow: auto; overscroll-behavior: contain;
+    background: var(--white); border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 16px;
     box-shadow: 0 10px 30px rgba(26, 13, 0, .1);
   }
-  .mcard__photo { height: 230px; border-radius: 14px; overflow: hidden; }
-  .mcard__photo img, .panel__photo img { width: 100%; height: 100%; object-fit: cover; }
-  .mcard__title { font-weight: 700; font-size: 28px; line-height: .9; letter-spacing: -.01em; text-transform: uppercase; }
-  .mcard__story { font-size: 13.8px; line-height: 1.45; letter-spacing: -.01em; }
-  .mcard__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  .arrow-btn { width: 40px; height: 40px; border-radius: 999px; background: var(--ink); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .mmap--teaser .panel { width: 400px; top: 32px; right: 32px; max-height: calc(100% - 64px); }
+  .panel__grab { display: none; }
+  .panel__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .panel__heading { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .panel__ward { font-weight: 700; font-size: 32px; line-height: .9; letter-spacing: -.01em; text-transform: uppercase; }
+  .panel__ward:focus, .detail__title:focus { outline: none; box-shadow: none; }
+  .panel__count { font-size: 12px; color: var(--stone); }
+  .mmap:not(.is-zoomed) .panel__back { visibility: hidden; }
+  .panel__view { display: flex; flex-direction: column; gap: 16px; }
+  .panel__view[hidden] { display: none; }
+  .panel__intro { font-size: 14.7px; line-height: 1.45; }
+  .wardlist { display: flex; flex-direction: column; border-top: 1px solid var(--paper-deep); }
+  .wardlist :global(button) {
+    width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 8px; border: 0; border-bottom: 1px solid var(--paper-deep);
+    background: none; font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: .02em; text-align: left; transition: background .2s ease;
+  }
+  .wardlist :global(button:hover) { background: var(--paper); }
+  .wardlist :global(.mono) { font-size: 12px; background: var(--paper-deep); border-radius: 999px; padding: 4px 8px; }
+  .pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pgrid :global(.pthumb) { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--paper-deep); transition: transform .2s ease, box-shadow .2s ease; }
+  .pgrid :global(.pthumb img) { width: 100%; height: 100%; object-fit: cover; }
+  .pgrid :global(.pthumb:hover) { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(17, 17, 17, .16); }
+  .pgrid :global(.pthumb__year) { position: absolute; left: 4px; bottom: 4px; background: var(--white); border-radius: 999px; padding: 0 8px; font-size: 10px; line-height: 20px; }
+  .more { align-self: center; border: 1px solid var(--ink); background: var(--white); border-radius: 999px; padding: 16px 24px; font-weight: 700; font-size: 12px; letter-spacing: .02em; text-transform: uppercase; transition: background .2s ease; }
+  .more:hover { background: var(--paper-deep); }
+  .panel__open { align-self: flex-start; }
+  .backlink { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; border: 0; background: var(--paper-deep); border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 12px; letter-spacing: .02em; text-transform: uppercase; transition: background .2s ease; }
+  .backlink:hover { background: var(--sun); }
+  .detail__photo { height: 240px; border-radius: 16px; overflow: hidden; flex: none; }
+  .detail__photo img { width: 100%; height: 100%; object-fit: cover; }
+  .detail__title { font-weight: 700; font-size: 26px; line-height: .9; letter-spacing: -.01em; text-transform: uppercase; }
+  .detail__story { font-size: 14.7px; line-height: 1.45; letter-spacing: -.01em; }
+  .detail__pager { display: flex; align-items: center; gap: 8px; }
+  .detail__pager .round-btn { width: 64px; height: 48px; }
+  .detail__pager .round-btn img { width: 19px; height: 19px; }
+  .detail__pager .mono { font-size: 12px; padding: 0 8px; }
+  .detail__open { margin-left: auto; }
+  .panel__empty { font-size: 14px; line-height: 1.45; }
+  .panel__empty a { color: var(--blue); font-weight: 700; }
+  .arrow-btn { width: 40px; height: 40px; border-radius: 999px; background: var(--ink); display: inline-flex; align-items: center; justify-content: center; flex: none; transition: background .2s ease; }
   .arrow-btn img { width: 16px; height: 16px; transition: transform .2s; }
-  .arrow-btn:hover img { transform: translate(2px, -2px); }
-  .arrow-btn { transition: background .2s ease; }
   .arrow-btn:hover { background: #333; }
+  .arrow-btn:hover img { transform: translate(2px, -2px); }
+
+  .icon-btn { width: 40px; height: 40px; border-radius: 999px; border: 0; background: var(--white); display: inline-flex; align-items: center; justify-content: center; flex: none; transition: background .2s ease; }
+  .icon-btn img { width: 16px; height: 16px; }
+  .icon-btn--soft { background: var(--paper-deep); }
+  .icon-btn:hover:not(:disabled) { background: var(--sun); }
+
+  /* ---- teaser (Home) ---- */
+  .mmap__chips { position: absolute; left: 32px; top: 32px; display: flex; gap: 8px; flex-wrap: wrap; max-width: calc(100% - 480px); }
   .mmap__hint { position: absolute; left: 32px; bottom: 32px; background: var(--white); border-radius: 999px; padding: 16px 24px; font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: .03em; text-transform: uppercase; }
-  .is-swap { animation: swap .35s ease; }
-  @keyframes swap { from { opacity: .3; } to { opacity: 1; } }
 
   /* ---- full (Through Our Eyes) ---- */
   .mmap__filterbar { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 24px; }
@@ -403,52 +472,24 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
   .mmap__mchips { display: none; }
   .mmap__ward-chip { position: absolute; left: calc(300 * var(--u)); top: 40px; background: var(--ink); color: var(--white); border-radius: 999px; padding: 16px 24px; font-weight: 700; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
   .mmap__topbar .mmap__ward-chip { position: static; }
-  .panel {
-    position: absolute; right: 28px; top: 28px; width: 440px; max-height: calc(100% - 56px); overflow: auto;
-    background: var(--white); border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 16px;
-  }
-  .panel__grab, .panel__count-m { display: none; }
-  .panel__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  .panel__ward { font-weight: 700; font-size: 36px; line-height: .9; letter-spacing: -.01em; text-transform: uppercase; }
-  .panel__body, .panel__copy { display: flex; flex-direction: column; gap: 16px; }
-  .panel__photo { height: 240px; border-radius: 16px; overflow: hidden; }
-  .panel__title { font-weight: 700; font-size: 26px; line-height: .9; letter-spacing: -.01em; text-transform: uppercase; }
-  .panel__story { font-size: 14.7px; line-height: 1.45; letter-spacing: -.01em; }
-  .panel__pager { display: flex; gap: 8px; }
-  .panel__pager .round-btn { width: 80px; height: 48px; }
-  .panel__pager .round-btn img { width: 19px; height: 19px; }
-  .panel__read { display: none; }
-  .panel.is-empty .panel__body, .panel.is-empty .panel__pager { display: none; }
-  .icon-btn { width: 40px; height: 40px; border-radius: 999px; border: 0; background: var(--white); display: inline-flex; align-items: center; justify-content: center; flex: none; }
-  .icon-btn img { width: 16px; height: 16px; }
-  .icon-btn--soft { background: var(--paper-deep); }
-  .icon-btn { transition: background .2s ease; }
-  .icon-btn:hover:not(:disabled) { background: var(--sun); }
-  .mmap:not(.is-zoomed) .panel__back { visibility: hidden; }
   .mmap__scrubber { position: absolute; left: 28px; bottom: 28px; display: flex; gap: 24px; background: var(--white); border-radius: 999px; padding: 16px 24px; font-weight: 700; font-size: 13px; letter-spacing: .02em; color: var(--stone); }
   .mmap__scrubber .is-on { color: var(--blue); }
-  .mmap__empty { position: absolute; left: 50%; top: 50%; transform: translate(-80%, -50%); background: var(--white); border-radius: 20px; padding: 16px 24px; font-size: 14px; max-width: 320px; }
-  .mmap__empty a { color: var(--blue); font-weight: 700; }
 
   @media (max-width: 1100px) and (min-width: 761px) {
-    .mcard { width: 320px; left: auto; right: 24px; }
-    .mcard__photo { height: 180px; }
-    .panel { width: 360px; }
-    .panel__photo { height: 180px; }
+    .panel, .mmap--teaser .panel { width: 340px; }
+    .mmap__chips { max-width: calc(100% - 420px); }
+    .detail__photo { height: 180px; }
     .mmap__scrubber { gap: 16px; }
+    .mmap__scrubber span:nth-child(even) { display: none; }
   }
 
   @media (max-width: 760px) {
     .mmap__stage { border-radius: 20px; height: auto; min-height: 0; aspect-ratio: 358 / 260; }
-    .mmap__chips, .mcard, .mmap__hint { display: none; }
-    .pin { width: 34px; height: 34px; padding: 4px; }
-    .pin.is-selected { width: 46px; height: 46px; }
+    .mmap--teaser .panel, .mmap__chips, .mmap__hint { display: none; }
 
     .mmap--full .mmap__filterbar { display: none; }
     .mmap--full .mmap__stage-wrap { padding: 0; }
     .mmap--full .mmap__stage { border-radius: 0; aspect-ratio: auto; height: 844px; max-height: calc(100svh - 72px); min-height: 640px; }
-    .mmap--full .pin { width: 46px; height: 46px; padding: 4px; }
-    .mmap--full .pin.is-selected { width: 64px; height: 64px; }
     .mmap__topbar { display: flex; position: absolute; left: 0; right: 0; top: 0; padding: 16px; justify-content: space-between; align-items: center; z-index: 3; }
     .mmap__topbar .icon-btn { width: 44px; height: 44px; }
     .mmap__topbar .icon-btn img { width: 18px; height: 18px; }
@@ -459,21 +500,11 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
     .mmap__mchips .chip { padding: 8px 16px; font-size: 11px; }
     .mmap__ward-chip:not(.mmap__topbar *) { display: none; }
     .mmap__scrubber { display: none; }
-    .panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 60%; border-radius: 28px 28px 0 0; padding: 16px 24px 32px; gap: 16px; }
-    .panel__grab { display: block; width: 44px; height: 5px; border-radius: 9px; background: var(--ink); margin: 0 auto; flex: none; }
-    .panel__ward { font-size: 26px; letter-spacing: -.03em; }
-    .panel__count-m { display: block; }
+    .panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 56%; border-radius: 28px 28px 0 0; padding: 16px 24px 32px; gap: 16px; }
+    .panel__grab { display: block; width: 44px; height: 4px; border-radius: 8px; background: var(--ink); margin: 0 auto; flex: none; }
+    .panel__ward { font-size: 24px; letter-spacing: -.03em; }
     .panel__back { display: none; }
-    .panel__body { flex-direction: row; gap: 16px; }
-    .panel__photo { width: 110px; height: 130px; border-radius: 12px; flex: none; }
-    .panel__copy { gap: 8px; min-width: 0; }
-    .panel__copy .tag { font-size: 10px; padding: 4px 8px; }
-    .panel__title { font-size: 18px; }
-    .panel__story { display: none; }
-    .panel__pager { gap: 8px; }
-    .panel__read { display: inline-flex; }
-    .panel__prev { display: none; }
-    .panel__pager .round-btn { width: 76px; height: 48px; }
-    .mmap__empty { transform: translate(-50%, -120%); }
+    .detail__photo { height: 160px; }
+    .detail__title { font-size: 20px; }
   }
 </style>
