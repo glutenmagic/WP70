@@ -67,7 +67,7 @@ const menuLinks = [...navLinks, { href: '/volunteer', label: 'Volunteer' }];
   .nav__links { display: flex; gap: calc(36 * var(--u)); }
   .nav__links a, .nav__volunteer {
     font-weight: 700; font-size: 14px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap;
-    background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; padding-bottom: 2px;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; padding-bottom: 4px;
     transition: background-size .25s ease;
   }
   .nav__links a:hover, .nav__volunteer:hover, .nav__links a[aria-current], .nav__volunteer[aria-current] { background-size: 100% 2px; }
@@ -94,12 +94,12 @@ const menuLinks = [...navLinks, { href: '/volunteer', label: 'Volunteer' }];
   .menu__bar { display: flex; align-items: center; justify-content: space-between; padding: 16px; }
   .menu__links { padding: 24px 16px 0; }
   .menu__links li { border-bottom: 1px solid var(--white); }
-  .menu__links a { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; text-transform: uppercase; }
+  .menu__links a { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; text-transform: uppercase; }
   .menu__links a span:first-child { font-weight: 700; font-size: 30px; line-height: .96; letter-spacing: -.03em; }
   .menu__links a:hover span:first-child, .menu__links a.is-current span:first-child { color: var(--sun); }
   .menu__num { font-family: var(--mono); font-size: 11px; letter-spacing: .02em; }
   .menu__cta { padding: 28px 16px; }
   .menu__cta :global(.cta) { --cta-h: 52px !important; --cta-fs: 15px !important; }
-  .menu__photo { position: absolute; width: 150px; height: 180px; padding: 6px; border-radius: 6px; right: -30px; bottom: -40px; }
+  .menu__photo { position: absolute; width: 150px; height: 180px; padding: 8px; border-radius: 6px; right: -30px; bottom: -40px; }
   @media (min-height: 760px) { .menu__photo { bottom: 20px; } }
 </style>

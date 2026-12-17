@@ -231,14 +231,14 @@ const events = [
   .builders__title { display: flex; align-items: flex-end; gap: 16px; white-space: nowrap; }
   .builders__row { display: flex; justify-content: space-between; height: calc(560 * var(--u)); min-height: 480px; padding: 0 8px; }
   .bcard {
-    background: var(--white); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; width: 310px; flex: none;
+    background: var(--white); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; width: 310px; flex: none;
     box-shadow: 0 10px 30px rgba(26, 13, 0, .1); align-self: flex-start; margin-top: calc(var(--y) * var(--u));
     transform: rotate(var(--r)); transition: transform .3s ease;
   }
   .bcard:hover { transform: rotate(0deg) translateY(-6px); }
   .bcard__photo { height: 300px; border-radius: 12px; overflow: hidden; }
   .bcard__photo img { width: 100%; height: 100%; object-fit: cover; }
-  .bcard__meta { padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+  .bcard__meta { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
   .bcard__meta h3 { font-weight: 700; font-size: 22px; line-height: .9; letter-spacing: -.01em; text-transform: uppercase; }
   .bcard__quote { font-size: 13.8px; line-height: 1.4; letter-spacing: -.01em; }
 
@@ -284,7 +284,7 @@ const events = [
   /* Join */
   .join { padding-top: calc(120 * var(--u)); padding-bottom: 60px; }
   .join__block { position: relative; background: var(--ink); color: var(--white); border-radius: 32px; height: calc(760 * var(--u)); min-height: 560px; overflow: hidden; display: flex; justify-content: center; }
-  .join__copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 28px; padding-top: calc(90 * var(--u)); text-align: center; }
+  .join__copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 28px; padding-top: calc(92 * var(--u)); text-align: center; }
   .join__title { font-weight: 700; font-size: calc(78 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
   .join__loop { width: 70px; height: 130px; }
   .join__text { font-size: 15.6px; line-height: 1.45; letter-spacing: -.01em; }
@@ -323,8 +323,8 @@ const events = [
     .hero__collage { height: auto; display: flex; flex-direction: column; }
     .hero__squiggle--d { display: none; }
     .hero__squiggle--m { display: block; left: -60px; top: 60px; width: 520px; height: 300px; max-width: none; }
-    .hero__p--voiddeck { left: -6px; top: 38px; width: 200px; height: 250px; padding: 6px; --r: 5deg; }
-    .hero__p--corridor { left: 181px; top: 70px; width: 180px; height: 220px; padding: 6px; --r: -6deg; }
+    .hero__p--voiddeck { left: -6px; top: 38px; width: 200px; height: 250px; padding: 8px; --r: 5deg; }
+    .hero__p--corridor { left: 181px; top: 70px; width: 180px; height: 220px; padding: 8px; --r: -6deg; }
     .hero__p--kopi { display: none; }
     .hero__sticker { left: 239px; top: 9px; width: 96px; height: 96px; gap: 0; }
     .hero__sticker strong { font-size: 17px; }
@@ -342,7 +342,7 @@ const events = [
     .builders__title { white-space: normal; flex-wrap: wrap; gap: 0 10px; }
     .builders__title .count { font-size: inherit; color: inherit; letter-spacing: inherit; }
     .builders__row { height: auto; min-height: 0; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding: 20px 16px 24px; margin: 0 -16px; scrollbar-width: none; }
-    .bcard { width: 200px; padding: 10px; gap: 6px; margin-top: calc(var(--y) * .4px); scroll-snap-align: center; }
+    .bcard { width: 200px; padding: 12px; gap: 6px; margin-top: calc(var(--y) * .4px); scroll-snap-align: center; }
     .bcard__photo { height: 190px; }
     .bcard__meta h3 { font-size: 16px; }
     .bcard__quote { display: none; }
@@ -379,7 +379,7 @@ const events = [
     .join__title { order: 1; }
     .join__title { font-size: 30px; }
     .join__loop, .join__p--chairs { display: none; }
-    .join__p--crowd { position: relative; left: auto; top: auto; width: 240px; height: 170px; padding: 6px; --r: -4deg; order: 2; }
+    .join__p--crowd { position: relative; left: auto; top: auto; width: 240px; height: 170px; padding: 8px; --r: -4deg; order: 2; }
     .join__copy > :global(.cta) { order: 4; position: relative; z-index: 2; }
     .join__text { order: 3; }
 
