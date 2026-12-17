@@ -6,7 +6,7 @@ const menuLinks = [...navLinks, { href: '/volunteer', label: 'Volunteer' }];
 ---
 <header class="nav">
   <div class="nav__bar">
-    <a href="/" class="nav__logo" aria-label="WP70 home"><img src="/img/logo.svg" alt="WP70" width="48" height="48" /><span class="nav__word">WP70</span></a>
+    <a href="/" class="nav__logo" aria-label="WP70 home"><img src="/img/logo.svg" alt="WP70" width="48" height="48" /></a>
     <nav class="nav__links" aria-label="Main">
       {navLinks.map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>)}
     </nav>
@@ -21,7 +21,7 @@ const menuLinks = [...navLinks, { href: '/volunteer', label: 'Volunteer' }];
 
   <div class="menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
     <div class="menu__bar">
-      <a href="/" class="menu__word">WP70</a>
+      <a href="/" class="nav__logo" aria-label="WP70 home"><img src="/img/logo.svg" alt="" width="40" height="40" /></a>
       <div class="nav__actions">
         <Cta href="/donate" label="Donate" size="sm" />
         <button class="nav__menu-btn nav__menu-btn--white" aria-label="Close menu" data-menu-close>
@@ -68,7 +68,7 @@ const menuLinks = [...navLinks, { href: '/volunteer', label: 'Volunteer' }];
   /* Floating pill nav: sticks to the top with an inset, over the content. */
   .nav { position: sticky; top: 0; z-index: 50; padding: 16px var(--gutter) 0; max-width: 1440px; margin: 0 auto; pointer-events: none; }
   .nav__bar {
-    pointer-events: auto; display: flex; align-items: center; justify-content: space-between; height: 72px;
+    pointer-events: auto; display: flex; align-items: center; justify-content: space-between; height: 64px;
     padding: 0 8px 0 24px; border-radius: 999px;
     background: rgba(255, 255, 255, .82); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
     box-shadow: 0 8px 24px rgba(26, 13, 0, .08), 0 0 0 1px rgba(17, 17, 17, .06);
@@ -77,7 +77,6 @@ const menuLinks = [...navLinks, { href: '/volunteer', label: 'Volunteer' }];
   .nav.is-scrolled .nav__bar { background: rgba(255, 255, 255, .92); box-shadow: 0 16px 40px rgba(26, 13, 0, .16), 0 0 0 1px rgba(17, 17, 17, .06); }
   .nav__logo { display: flex; align-items: center; }
   .nav__logo img { width: 40px; height: 40px; }
-  .nav__word { display: none; font-weight: 700; font-size: 20px; letter-spacing: -.01em; }
   .nav__links { display: flex; gap: calc(40 * var(--u)); }
   .nav__links a, .nav__volunteer {
     font-weight: 700; font-size: 14px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap;
@@ -90,30 +89,27 @@ const menuLinks = [...navLinks, { href: '/volunteer', label: 'Volunteer' }];
   .nav__menu-btn img { width: 17px; height: 17px; }
   .nav__menu-btn--white { background: var(--white); }
 
-  @media (max-width: 1100px) and (min-width: 761px) {
-    .nav__links a, .nav__volunteer { font-size: 12px; }
-  }
-  @media (max-width: 760px) {
-    .nav { padding-top: 8px; }
-    .nav__bar { height: 56px; padding: 0 8px 0 20px; }
-    .nav__logo img { display: none; }
-    .nav__word { display: block; }
+  /* Tablet and phone: the same pill, with the links moved into the menu. */
+  @media (max-width: 1100px) {
     .nav__links, .nav__volunteer { display: none; }
     .nav__actions { gap: 8px; }
     .nav__menu-btn { display: inline-flex; }
   }
+  @media (max-width: 760px) {
+    .nav__bar { padding: 0 8px 0 16px; }
+  }
 
   .menu { pointer-events: auto; position: fixed; inset: 0; background: var(--ink); color: var(--white); overflow: hidden auto; z-index: 100; }
   .menu[hidden] { display: none; }
-  .menu__word { font-weight: 700; font-size: 20px; letter-spacing: -.01em; }
-  .menu__bar { display: flex; align-items: center; justify-content: space-between; padding: 16px; }
-  .menu__links { padding: 24px 16px 0; }
+  .menu__bar { display: flex; align-items: center; justify-content: space-between; height: 64px; margin: 16px var(--gutter) 0; padding: 0 8px 0 24px; }
+  @media (max-width: 760px) { .menu__bar { padding: 0 8px 0 16px; } }
+  .menu__links { padding: 24px var(--gutter) 0; }
   .menu__links li { border-bottom: 1px solid var(--white); }
   .menu__links a { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; text-transform: uppercase; }
   .menu__links a span:first-child { font-weight: 700; font-size: 30px; line-height: .96; letter-spacing: -.03em; }
   .menu__links a:hover span:first-child, .menu__links a.is-current span:first-child { color: var(--sun); }
   .menu__num { font-family: var(--mono); font-size: 11px; letter-spacing: .02em; }
-  .menu__cta { padding: 32px 16px; }
+  .menu__cta { padding: 32px var(--gutter); }
   .menu__cta :global(.cta) { --cta-h: 52px !important; --cta-fs: 15px !important; }
   .menu__photo { position: absolute; width: 150px; height: 180px; padding: 8px; border-radius: 6px; right: -30px; bottom: -40px; }
   @media (min-height: 760px) { .menu__photo { bottom: 20px; } }
