@@ -83,7 +83,7 @@ const uid = `mmap-${variant}`;
             <h2 class="panel__ward" id={`${uid}-title`} data-p="title" tabindex="-1">All of Singapore</h2>
             <p class="mono panel__count" data-p="count"></p>
           </div>
-          <button class="icon-btn icon-btn--soft panel__back" data-reset aria-label="Show whole island"><img src="/img/arrow-w-ink.svg" alt="" /></button>
+          <button class="icon-btn icon-btn--soft panel__back" data-reset aria-label="Close ward and show whole island"><img src="/img/icon-x.svg" alt="" /></button>
         </div>
 
         <div class="panel__view" data-view="wards">
@@ -93,8 +93,10 @@ const uid = `mmap-${variant}`;
 
         <div class="panel__view" data-view="grid" hidden>
           <ul class="pgrid" data-grid></ul>
-          <button class="more" data-more hidden>Show more</button>
-          {variant === 'teaser' && <a class="cta cta--ink cta--md panel__open" data-open href="/through-our-eyes"><span class="cta__pill">Open on the full map<img class="cta__icon" src="/img/arrow-ne-white.svg" alt="" /></span></a>}
+          {variant === 'teaser'
+            ? <a class="cta cta--blue cta--md panel__all" data-all href="/through-our-eyes"><span class="cta__pill"><span data-all-label>See all memories</span><img class="cta__icon" src="/img/arrow-ne-white.svg" alt="" /></span></a>
+            : <button type="button" class="cta cta--blue cta--md panel__all" data-all style="background:none;border:0;padding:0"><span class="cta__pill"><span data-all-label>See all memories</span><img class="cta__icon" src="/img/arrow-ne-white.svg" alt="" /></span></button>}
+          <p class="panel__tip">Tap a photo to read its story.</p>
         </div>
 
         <div class="panel__view" data-view="detail" hidden>
@@ -115,7 +117,10 @@ const uid = `mmap-${variant}`;
         <p class="panel__empty" data-p="empty" hidden>No memories match these filters yet. <a href="/submit">Be the first to add one.</a></p>
         <p class="visually-hidden" role="status" data-p="status"></p>
       </aside>
-      {variant === 'teaser' && <p class="mmap__hint">Tap a ward to see its photos</p>}
+      <div class="mmap__legend" data-cover aria-hidden="true">
+        <span class="mono">Memories</span>
+        <span><i style="background:#f6e7dd"></i>1–20</span><span><i style="background:#fcddb2"></i>21–50</span><span><i style="background:#ffc977"></i>51–150</span><span><i style="background:#f2a93b"></i>150+</span>
+      </div>
     </div>
   </div>
 </div>
@@ -125,7 +130,7 @@ const uid = `mmap-${variant}`;
   type Cfg = { variant: 'teaser' | 'full'; initialWard: string | null; wardNames: Record<string, { label: string; name: string }> };
 
   const FULL: [number, number, number, number] = [0, -10, 1000, 666];
-  const PAGE = 12;
+  const PAGE = 24;
   const ease = (t: number) => 1 - Math.pow(1 - t, 3);
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
   const plural = (n: number) => `${n} ${n === 1 ? 'memory' : 'memories'}`;
@@ -223,7 +228,8 @@ const uid = `mmap-${variant}`;
       badgeLayer.innerHTML = ''; badges.clear();
       counts.forEach((n, w) => {
         const b = document.createElement('button');
-        b.className = 'badge'; b.type = 'button'; b.dataset.badge = w; b.textContent = String(n);
+        const on = w === state.ward;
+        b.className = 'badge'; b.type = 'button'; b.dataset.badge = w; b.textContent = on ? `${name(w).toUpperCase()} · ${n}` : String(n);
         b.setAttribute('aria-label', `${name(w)}, ${plural(n)}`);
         b.classList.toggle('is-active', w === state.ward);
         b.addEventListener('click', () => chooseWard(w, true));
@@ -236,7 +242,10 @@ const uid = `mmap-${variant}`;
       const sr = stage.getBoundingClientRect(); const pt = svg.createSVGPoint();
       const pos = [...badges].map(([w, el]) => {
         const a = anchor.get(w) ?? [500, 323]; pt.x = a[0]; pt.y = a[1]; const s = pt.matrixTransform(ctm);
-        return { el, x: s.x - sr.left, y: s.y - sr.top, r: Math.max(el.offsetWidth, 28) / 2 };
+        const big = (wardPaths.get(w)?.getBoundingClientRect().width ?? 0) >= 56;
+        const on = w === state.ward;
+        // The selected ward's label sits above the ward; small wards get no chip (the ward list covers them).
+        return { el, x: s.x - sr.left, y: s.y - sr.top - (on ? 24 : 0), r: Math.max(el.offsetWidth, 28) / 2, small: !big && !on };
       });
       // Nudge overlapping badges apart so each can be seen, clicked and focused.
       for (let it = 0; it < 10; it++) {
@@ -255,8 +264,9 @@ const uid = `mmap-${variant}`;
         p.el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`;
         const outside = p.x < p.r || p.y < p.r || p.x > sr.width - p.r || p.y > sr.height - p.r;
         const covered = covers.some((c) => p.x + p.r > c.l && p.x - p.r < c.r && p.y + p.r > c.t && p.y - p.r < c.b);
-        p.el.classList.toggle('is-off', outside || covered);
-        p.el.tabIndex = outside || covered ? -1 : 0;
+        const off = outside || covered || p.small;
+        p.el.classList.toggle('is-off', off);
+        p.el.tabIndex = off ? -1 : 0;
       });
     }
 
@@ -278,17 +288,28 @@ const uid = `mmap-${variant}`;
       }
       const list = inWard();
       P('title').textContent = name(state.ward);
-      P('count').textContent = plural(list.length);
+      const yrs = list.map((x) => x.year);
+      P('count').textContent = list.length ? `${plural(list.length)} · ${Math.min(...yrs)} to ${Math.max(...yrs)}` : plural(0);
       empty.hidden = list.length > 0;
-      const open = panel.querySelector<HTMLAnchorElement>('[data-open]'); if (open) open.href = `/through-our-eyes?ward=${encodeURIComponent(state.ward)}`;
+      const allBtn = panel.querySelector<HTMLElement>('[data-all]')!;
+      if (allBtn instanceof HTMLAnchorElement) allBtn.href = `/through-our-eyes?ward=${encodeURIComponent(state.ward)}`;
       const m = list.find((x) => x.id === state.current);
       if (m) return renderDetail(m, list);
       state.current = '';
       const grid = panel.querySelector<HTMLElement>('[data-grid]')!;
-      grid.innerHTML = list.slice(0, state.shown).map((x) => `<li><button type="button" class="pthumb" data-open-m="${x.id}" aria-label="${esc(x.title)}, ${x.year}"><img src="/img/${x.photo}.jpg" alt="" loading="lazy" /><span class="pthumb__year mono">${x.year}</span></button></li>`).join('');
+      // Show a page of photos; when more remain, the last tile is a dark "+N" that loads the next page.
+      const cap = isFull ? state.shown : 9;
+      const overflow = list.length > cap; const shownList = list.slice(0, overflow ? cap - 1 : cap);
+      const rest = list.length - shownList.length;
+      grid.innerHTML = shownList.map((x) => `<li><button type="button" class="pthumb" data-open-m="${x.id}" aria-label="${esc(x.title)}, ${x.year}"><img src="/img/${x.photo}.jpg" alt="" loading="lazy" /><span class="pthumb__year mono">${x.year}</span></button></li>`).join('')
+        + (overflow ? (isFull ? `<li><button type="button" class="pthumb pthumb--more" data-more aria-label="Show ${Math.min(PAGE, rest)} more of ${rest} remaining">+${rest}</button></li>` : `<li><a class="pthumb pthumb--more" href="/through-our-eyes?ward=${encodeURIComponent(state.ward)}" aria-label="See all ${list.length} memories on the full map">+${rest}</a></li>`) : '');
+      grid.querySelector('button[data-more]')?.addEventListener('click', () => {
+        const first = shownList.length; state.shown += PAGE; render(false);
+        panel.querySelectorAll<HTMLButtonElement>('[data-open-m]')[first]?.focus();
+      });
+      panel.querySelector<HTMLElement>('[data-all-label]')!.textContent = `See all ${list.length} ${list.length === 1 ? 'memory' : 'memories'}`;
+      allBtn.hidden = isFull && !overflow;
       grid.querySelectorAll<HTMLButtonElement>('[data-open-m]').forEach((b) => b.addEventListener('click', () => { state.current = b.dataset.openM!; render(false); D('title').focus({ preventScroll: true }); }));
-      const more = panel.querySelector<HTMLButtonElement>('[data-more]')!;
-      const left = list.length - state.shown; more.hidden = left <= 0; more.textContent = `Show ${Math.min(PAGE, left)} more (${left} left)`;
       show('grid'); views.grid.hidden = list.length === 0;
       root.querySelectorAll<HTMLElement>('[data-year]').forEach((s) => s.classList.remove('is-on'));
     }
@@ -308,10 +329,9 @@ const uid = `mmap-${variant}`;
 
     function render(zoom = true) {
       const counts = countsNow();
-      const max = Math.max(1, ...counts.values());
       wardPaths.forEach((p, w) => {
-        const n = counts.get(w) ?? 0; const r = n / max;
-        p.dataset.level = n === 0 ? '0' : r >= .75 ? '4' : r >= .5 ? '3' : r >= .25 ? '2' : '1';
+        const n = counts.get(w) ?? 0;
+        p.dataset.level = n === 0 ? '0' : n <= 20 ? '1' : n <= 50 ? '2' : n <= 150 ? '3' : '4';
         const on = w === state.ward; p.classList.toggle('is-active', on);
         if (on) { p.parentNode!.appendChild(p); const h = p.parentNode!.querySelector('.ward-hover'); if (h) p.parentNode!.appendChild(h); }
       });
@@ -341,8 +361,9 @@ const uid = `mmap-${variant}`;
     }));
     wardPaths.forEach((p, w) => p.addEventListener('click', () => chooseWard(state.ward === w && !isFull ? null : w)));
     root.querySelectorAll('[data-reset]').forEach((b) => b.addEventListener('click', () => chooseWard(null, true)));
-    panel.querySelector('[data-more]')!.addEventListener('click', () => {
-      const first = state.shown; state.shown += PAGE; render(false);
+    const allBtn = panel.querySelector<HTMLElement>('[data-all]')!;
+    if (!(allBtn instanceof HTMLAnchorElement)) allBtn.addEventListener('click', () => {
+      const first = Math.max(0, state.shown - 1); state.shown = inWard().length; render(false);
       panel.querySelectorAll<HTMLButtonElement>('[data-open-m]')[first]?.focus();
     });
     panel.querySelector('[data-back]')!.addEventListener('click', () => {
@@ -370,14 +391,14 @@ const uid = `mmap-${variant}`;
   .mmap__svg, .mmap__svg :global(svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
 
   /* Wards: tinted by how many memories they hold (level 0 to 4). WP wards carry a blue edge. */
-  .mmap__svg :global([data-ward]) { fill: var(--paper-deep); stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; outline: none; transition: fill .25s ease, stroke .2s ease, stroke-width .2s ease; }
-  .mmap__svg :global([data-ward][data-level="1"]) { fill: #fde7d2; }
-  .mmap__svg :global([data-ward][data-level="2"]) { fill: #fcdab6; }
-  .mmap__svg :global([data-ward][data-level="3"]) { fill: #fbcc98; }
-  .mmap__svg :global([data-ward][data-level="4"]) { fill: #f9bd7a; }
+  .mmap__svg :global([data-ward]) { fill: #fbf4ef; stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; outline: none; transition: fill .25s ease, stroke .2s ease, stroke-width .2s ease; }
+  .mmap__svg :global([data-ward][data-level="1"]) { fill: #f6e7dd; }
+  .mmap__svg :global([data-ward][data-level="2"]) { fill: #fcddb2; }
+  .mmap__svg :global([data-ward][data-level="3"]) { fill: #ffc977; }
+  .mmap__svg :global([data-ward][data-level="4"]) { fill: #f2a93b; }
   .mmap__svg :global([data-ward].is-wp) { stroke: var(--blue); stroke-width: 2; }
   .mmap__svg :global([data-ward]:hover) { filter: brightness(.95); }
-  .mmap__svg :global([data-ward].is-active) { fill: var(--blue); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+  .mmap__svg :global([data-ward].is-active) { fill: var(--blue); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
   .mmap__svg :global(.ward-hover) { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; opacity: 0; transition: opacity .15s ease; }
   .mmap__svg :global(.ward-hover.is-on) { opacity: 1; }
 
@@ -385,11 +406,11 @@ const uid = `mmap-${variant}`;
   .mmap__badges { position: absolute; inset: 0; pointer-events: none; }
   .mmap__badges :global(.badge) {
     position: absolute; left: 0; top: 0; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 999px; border: 0;
-    background: var(--white); color: var(--ink); font-family: var(--mono); font-weight: 700; font-size: 12px; line-height: 28px;
+    background: var(--white); color: var(--ink); font-family: var(--mono); font-weight: 700; font-size: 11px; line-height: 28px; white-space: nowrap;
     box-shadow: 0 2px 8px rgba(17, 17, 17, .18); pointer-events: auto; cursor: pointer; transition: background .2s ease, color .2s ease;
   }
   .mmap__badges :global(.badge:hover) { background: var(--ink); color: var(--white); }
-  .mmap__badges :global(.badge.is-active) { background: var(--ink); color: var(--white); }
+  .mmap__badges :global(.badge.is-active) { background: var(--ink); color: var(--white); padding: 0 12px; letter-spacing: .03em; z-index: 1; }
   .mmap__badges :global(.badge.is-off) { visibility: hidden; }
   .mmap__badges :global(.badge:focus-visible) { z-index: 2; }
 
@@ -436,6 +457,11 @@ const uid = `mmap-${variant}`;
   .pgrid :global(.pthumb img) { width: 100%; height: 100%; object-fit: cover; }
   .pgrid :global(.pthumb:hover) { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(17, 17, 17, .16); }
   .pgrid :global(.pthumb__year) { position: absolute; left: 4px; bottom: 4px; background: var(--white); border-radius: 999px; padding: 0 8px; font-size: 10px; line-height: 20px; }
+  .pgrid :global(.pthumb--more) { display: flex; align-items: center; justify-content: center; background: var(--ink); color: var(--white); font-weight: 700; font-size: 20px; letter-spacing: -.01em; }
+  .pgrid :global(.pthumb--more:hover) { background: #333; }
+  .panel__all { align-self: stretch; }
+  .panel__all :global(.cta__pill), .panel__all .cta__pill { width: 100%; }
+  .panel__tip { font-size: 13px; color: var(--stone); text-align: center; }
   .more { align-self: center; border: 1px solid var(--ink); background: var(--white); border-radius: 999px; padding: 16px 24px; font-weight: 700; font-size: 12px; letter-spacing: .02em; text-transform: uppercase; transition: background .2s ease; }
   .more:hover { background: var(--paper-deep); }
   .panel__open { align-self: flex-start; }
@@ -464,6 +490,11 @@ const uid = `mmap-${variant}`;
 
   /* ---- teaser (Home) ---- */
   .mmap__chips { position: absolute; left: 32px; top: 32px; display: flex; gap: 8px; flex-wrap: wrap; max-width: calc(100% - 480px); }
+  .mmap__legend { position: absolute; left: 32px; bottom: 32px; display: flex; align-items: center; gap: 16px; background: var(--white); border-radius: 999px; padding: 12px 24px; font-size: 12px; font-weight: 600; }
+  .mmap__legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .mmap__legend .mono { font-size: 11px; text-transform: uppercase; letter-spacing: .03em; }
+  .mmap__legend i { width: 12px; height: 12px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(17, 17, 17, .25); }
+  .mmap--full .mmap__legend { left: 28px; bottom: 100px; }
   .mmap__hint { position: absolute; left: 32px; bottom: 32px; background: var(--white); border-radius: 999px; padding: 16px 24px; font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: .03em; text-transform: uppercase; }
 
   /* ---- full (Through Our Eyes) ---- */
@@ -485,7 +516,7 @@ const uid = `mmap-${variant}`;
 
   @media (max-width: 760px) {
     .mmap__stage { border-radius: 20px; height: auto; min-height: 0; aspect-ratio: 358 / 260; }
-    .mmap--teaser .panel, .mmap__chips, .mmap__hint { display: none; }
+    .mmap--teaser .panel, .mmap__chips, .mmap__hint, .mmap__legend { display: none; }
 
     .mmap--full .mmap__filterbar { display: none; }
     .mmap--full .mmap__stage-wrap { padding: 0; }
@@ -500,7 +531,7 @@ const uid = `mmap-${variant}`;
     .mmap__mchips .chip { padding: 8px 16px; font-size: 11px; }
     .mmap__ward-chip:not(.mmap__topbar *) { display: none; }
     .mmap__scrubber { display: none; }
-    .panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 56%; border-radius: 28px 28px 0 0; padding: 16px 24px 32px; gap: 16px; }
+    .panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 56%; border-radius: 24px 24px 0 0; padding: 16px 24px 32px; gap: 16px; }
     .panel__grab { display: block; width: 44px; height: 4px; border-radius: 8px; background: var(--ink); margin: 0 auto; flex: none; }
     .panel__ward { font-size: 24px; letter-spacing: -.03em; }
     .panel__back { display: none; }
