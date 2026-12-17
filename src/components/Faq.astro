@@ -1,0 +1,41 @@
+---
+// Accordion list. First item open by default, as in the design.
+interface Props { title: string; items: { q: string; a: string }[] }
+const { title, items } = Astro.props;
+---
+<section class="faq wrap">
+  <h2 class="faq__title">{title}</h2>
+  <div class="faq__list">
+    {items.map((it, i) => (
+      <details class="faq__item" open={i === 0} name={title}>
+        <summary><span>{it.q}</span><span class="faq__btn" aria-hidden="true"><img class="faq__plus" src="/img/plus-ink.svg" alt="" /><img class="faq__chev" src="/img/chevron-s-white.svg" alt="" /></span></summary>
+        <p>{it.a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+<style>
+  .faq { display: flex; gap: 40px; padding-top: calc(100 * var(--u)); padding-bottom: 80px; }
+  .faq__title { width: calc(330 * var(--u)); flex: none; font-weight: 700; font-size: calc(50 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
+  .faq__list { flex: 1; border-top: 1px solid var(--ink); }
+  .faq__item { border-bottom: 1px solid var(--ink); padding: 24px 0; }
+  .faq__item summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; cursor: pointer; list-style: none; font-weight: 700; font-size: calc(26 * var(--u)); letter-spacing: -.01em; text-transform: uppercase; }
+  .faq__item summary::-webkit-details-marker { display: none; }
+  .faq__btn { width: 44px; height: 44px; border-radius: 999px; background: var(--paper-deep); display: inline-flex; align-items: center; justify-content: center; flex: none; transition: background .2s; }
+  .faq__btn img { width: 18px; height: 18px; }
+  .faq__chev { display: none; }
+  .faq__item[open] .faq__btn { background: var(--ink); }
+  .faq__item[open] .faq__plus { display: none; }
+  .faq__item[open] .faq__chev { display: block; }
+  .faq__item summary:hover .faq__btn { filter: brightness(.95); }
+  .faq__item p { margin-top: 12px; max-width: 700px; font-size: 15.6px; line-height: 1.45; letter-spacing: -.01em; }
+  @media (max-width: 760px) {
+    .faq { flex-direction: column; gap: 20px; padding-top: 56px; padding-bottom: 20px; }
+    .faq__title { width: auto; font-size: 30px; }
+    .faq__item { padding: 18px 0; }
+    .faq__item summary { font-size: 16px; }
+    .faq__btn { width: 36px; height: 36px; }
+    .faq__btn img { width: 15px; height: 15px; }
+    .faq__item p { font-size: 14px; }
+  }
+</style>

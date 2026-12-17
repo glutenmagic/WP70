@@ -1,0 +1,201 @@
+---
+import Base from '../layouts/Base.astro';
+import mapSvg from '../assets/sg-map.svg?raw';
+const steps = [
+  { n: 1, label: 'Add a photo or scan', bg: 'var(--sun)' },
+  { n: 2, label: 'Tell the story in your words', bg: 'var(--blue-soft)' },
+  { n: 3, label: 'Drop a pin where it happened', bg: 'var(--paper-deep)' },
+];
+---
+<Base title="Share a memory" description="A photo, a story, a place. Tell us about a moment with the party that stayed with you.">
+  <section class="shead wrap"><h1 class="shead__title">Share a memory</h1></section>
+
+  <section class="sbody wrap">
+    <div class="sbody__left">
+      <p class="sbody__lede">A photo, a story, a place. Tell us about a moment with the party that stayed with you. We read every one.</p>
+      <ol class="steps">
+        {steps.map((s) => <li><span class="steps__n" style={`background:${s.bg}`}>{s.n}</span>{s.label}</li>)}
+      </ol>
+      <div class="scollage">
+        <div class="polaroid scollage__a" style="--r:6deg"><img src="/img/album.jpg" alt="" /></div>
+        <div class="polaroid scollage__b" style="--r:-7deg"><img src="/img/corridor.jpg" alt="" /></div>
+      </div>
+      <div class="tips">
+        <h2>What makes a good memory?</h2>
+        <p>A name, a year and a place. Small details count: the colour of the shirt, what you ate after, who stayed to stack the chairs.</p>
+      </div>
+    </div>
+
+    <form class="sform" data-demo-form data-submit-form novalidate>
+      <div data-hide-on-success class="sform__fields">
+        <label class="drop" data-drop>
+          <input type="file" name="photos" accept="image/jpeg,image/png,image/heic,image/heif" multiple class="visually-hidden" data-file />
+          <span class="drop__btn"><img src="/img/arrow-up-white.svg" alt="" /></span>
+          <span class="drop__title">Drop photos here or browse</span>
+          <span class="drop__hint">JPG, PNG or HEIC, up to 20 MB each. Old prints? Phone photos of them are fine.</span>
+          <span class="drop__previews" data-previews></span>
+        </label>
+        <div class="row">
+          <label class="field"><span>Your name</span><input class="input input--paper" name="name" placeholder="Mei Ling" required autocomplete="name" /></label>
+          <label class="field"><span>Email</span><input class="input input--paper" type="email" name="email" placeholder="you@email.com" required autocomplete="email" /></label>
+        </div>
+        <div class="row">
+          <label class="field"><span>Year</span><input class="input input--paper" name="year" type="number" min="1957" max="2027" placeholder="1991" required /></label>
+          <label class="field"><span>Event or theme</span><input class="input input--paper" name="event" placeholder="Election night" /></label>
+        </div>
+        <label class="field"><span>Your story</span><textarea class="input input--paper" name="story" rows="7" placeholder="Start with where you were and who was with you..." required></textarea></label>
+        <div class="field">
+          <span id="where-label">Where did it happen?</span>
+          <div class="picker" data-picker aria-labelledby="where-label">
+            <div class="picker__map" set:html={mapSvg}></div>
+            <div class="picker__pin" data-pin hidden><span class="picker__label" data-pin-label>Hougang</span><img src="/img/pin-dot.svg" alt="" width="18" height="18" /></div>
+            <p class="picker__hint" data-pin-hint>Tap the map to drop a pin</p>
+          </div>
+          <input type="hidden" name="ward" data-ward-input />
+        </div>
+        <label class="consent">
+          <input type="checkbox" name="consent" required class="visually-hidden" />
+          <span class="consent__box"><img src="/img/check-white.svg" alt="" /></span>
+          <span>I took this photo or have the owner’s permission, and I’m happy for WP70 to share it on this site and in the anniversary book.</span>
+        </label>
+        <p class="sform__error" data-error hidden>Please fill in your name, email, year and story, and tick the consent box.</p>
+        <button type="submit" class="cta cta--xl cta--split" style="background:none;border:0;padding:0">
+          <span class="cta__pill">Send my memory</span><span class="cta__arrow"><img class="cta__icon" src="/img/arrow-ne-white.svg" alt="" /></span>
+        </button>
+      </div>
+      <div class="form-success sform__done" hidden>
+        <h2>Thank you!</h2>
+        <p>Your memory is with the WP70 team. We read every one and will email you before it goes up on the map.</p>
+        <a class="cta cta--sun" href="/through-our-eyes"><span class="cta__pill">Explore the map</span><span class="cta__arrow"><img class="cta__icon" src="/img/arrow-ne-ink.svg" alt="" /></span></a>
+      </div>
+    </form>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-submit-form]')!;
+  // Photos: previews + drag and drop
+  const drop = form.querySelector<HTMLElement>('[data-drop]')!;
+  const file = form.querySelector<HTMLInputElement>('[data-file]')!;
+  const previews = form.querySelector<HTMLElement>('[data-previews]')!;
+  const showFiles = (files: FileList) => {
+    previews.innerHTML = '';
+    [...files].slice(0, 6).forEach((f) => {
+      if (!f.type.startsWith('image/')) return;
+      const img = document.createElement('img'); img.alt = f.name; img.src = URL.createObjectURL(f); previews.appendChild(img);
+    });
+    drop.classList.toggle('has-files', files.length > 0);
+  };
+  file.addEventListener('change', () => file.files && showFiles(file.files));
+  ['dragenter', 'dragover'].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.add('is-over'); }));
+  ['dragleave', 'drop'].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.remove('is-over'); }));
+  drop.addEventListener('drop', (ev) => { const dt = (ev as DragEvent).dataTransfer; if (dt?.files.length) { file.files = dt.files; showFiles(dt.files); } });
+
+  // Location picker
+  const picker = form.querySelector<HTMLElement>('[data-picker]')!;
+  const svg = picker.querySelector('svg')!;
+  svg.removeAttribute('width'); svg.removeAttribute('height');
+  svg.setAttribute('viewBox', '-20 -20 1000 646');
+  svg.setAttribute('preserveAspectRatio', 'xMinYMin slice');
+  const pin = picker.querySelector<HTMLElement>('[data-pin]')!;
+  const label = picker.querySelector<HTMLElement>('[data-pin-label]')!;
+  const input = form.querySelector<HTMLInputElement>('[data-ward-input]')!;
+  const title = (w: string) => w.toLowerCase().replace(/(^|[\s-])\w/g, (m) => m.toUpperCase());
+  picker.addEventListener('click', (e) => {
+    const target = (e.target as Element).closest('[data-ward]') as SVGPathElement | null;
+    if (!target) return;
+    const r = picker.getBoundingClientRect();
+    svg.querySelectorAll('.is-active').forEach((p) => p.classList.remove('is-active'));
+    target.classList.add('is-active');
+    pin.hidden = false;
+    pin.style.left = `${e.clientX - r.left}px`; pin.style.top = `${e.clientY - r.top}px`;
+    label.textContent = title(target.dataset.ward!);
+    input.value = target.dataset.ward!;
+    picker.querySelector<HTMLElement>('[data-pin-hint]')!.hidden = true;
+  });
+
+  form.addEventListener('submit', () => {
+    const err = form.querySelector<HTMLElement>('[data-error]')!;
+    err.hidden = form.checkValidity();
+    if (form.checkValidity()) window.scrollTo({ top: form.getBoundingClientRect().top + scrollY - 40, behavior: 'smooth' });
+  }, { capture: true });
+</script>
+
+<style>
+  .shead { padding-top: 40px; padding-bottom: 20px; }
+  .shead__title { font-weight: 700; font-size: calc(143 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; white-space: nowrap; }
+  .sbody { display: flex; gap: 40px; align-items: flex-start; padding-top: 40px; padding-bottom: 80px; }
+  .sbody__left { width: calc(520 * var(--u)); min-width: 340px; flex: none; display: flex; flex-direction: column; gap: 40px; }
+  .sbody__lede { font-weight: 500; font-size: calc(23.9 * var(--u)); line-height: 1.3; letter-spacing: -.01em; max-width: 500px; }
+  .steps { display: flex; flex-direction: column; gap: 18px; }
+  .steps li { display: flex; align-items: center; gap: 16px; font-weight: 700; font-size: calc(23 * var(--u)); letter-spacing: -.01em; text-transform: uppercase; }
+  .steps__n { width: 56px; height: 56px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 19px; flex: none; }
+  .scollage { position: relative; height: calc(520 * var(--u)); min-height: 340px; }
+  .scollage__a { left: calc(-20 * var(--u)); top: calc(54 * var(--u)); width: calc(300 * var(--u)); height: calc(370 * var(--u)); }
+  .scollage__b { left: calc(258 * var(--u)); top: calc(103 * var(--u)); width: calc(260 * var(--u)); height: calc(320 * var(--u)); }
+  .tips { background: var(--sun); border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 12px; }
+  .tips h2 { font-weight: 700; font-size: 26px; line-height: .9; letter-spacing: -.01em; text-transform: uppercase; }
+  .tips p { font-size: 14.7px; line-height: 1.45; }
+
+  .sform { flex: 1; min-width: 0; background: var(--white); border-radius: 32px; padding: 40px; }
+  .sform__fields { display: flex; flex-direction: column; gap: 28px; }
+  .row { display: flex; gap: 16px; }
+  .row > * { flex: 1; min-width: 0; }
+  .field { gap: 10px; }
+  .input--paper { background: var(--paper); height: 60px; }
+  textarea.input--paper { height: 200px; min-height: 200px; }
+  .drop { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 40px; background: var(--paper); border: 2px dashed var(--blue); border-radius: 24px; text-align: center; cursor: pointer; transition: background .2s; }
+  .drop.is-over, .drop:hover { background: #fde9dc; }
+  .drop:focus-within { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .drop__btn { width: 64px; height: 64px; border-radius: 999px; background: var(--blue); display: inline-flex; align-items: center; justify-content: center; }
+  .drop__btn img { width: 26px; height: 26px; }
+  .drop__title { font-weight: 700; font-size: 23px; letter-spacing: -.01em; text-transform: uppercase; }
+  .drop__hint { font-size: 12.9px; color: var(--stone); }
+  .drop__previews { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .drop__previews:empty { display: none; }
+  .drop__previews img { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; }
+
+  .picker { position: relative; height: 340px; background: var(--blue-soft); border-radius: 24px; overflow: hidden; cursor: crosshair; }
+  .picker__map, .picker__map :global(svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .picker__map :global([data-ward]) { fill: var(--paper-deep); stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; transition: fill .2s; }
+  .picker__map :global([data-ward]:hover) { fill: #fde0c8; }
+  .picker__map :global([data-ward].is-active) { fill: var(--blue); }
+  .picker__pin { position: absolute; transform: translate(-50%, calc(-100% + 9px)); display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: none; }
+  .picker__label { background: var(--ink); color: var(--white); border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 12px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
+  .picker__pin img { width: 18px; height: 18px; }
+  .picker__hint { position: absolute; left: 16px; bottom: 16px; background: var(--white); border-radius: 999px; padding: 10px 16px; font-family: var(--mono); font-size: 11px; letter-spacing: .03em; text-transform: uppercase; }
+  .consent { display: flex; gap: 14px; align-items: flex-start; font-size: 13.8px; line-height: 1.45; cursor: pointer; }
+  .consent__box { width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--blue); display: inline-flex; align-items: center; justify-content: center; flex: none; background: var(--white); }
+  .consent__box img { width: 14px; height: 14px; opacity: 0; }
+  .consent input:checked + .consent__box { background: var(--blue); }
+  .consent input:checked + .consent__box img { opacity: 1; }
+  .consent input:focus-visible + .consent__box { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .sform__error { color: var(--red); font-weight: 600; font-size: 14px; }
+  .sform__done { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; padding: 40px 0; color: var(--ink); }
+  .sform__done[hidden] { display: none; }
+  .sform__done h2 { font-weight: 700; font-size: 50px; line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
+  .sform__done p { font-weight: 500; font-size: 18px; line-height: 1.4; max-width: 520px; }
+
+  @media (max-width: 1100px) and (min-width: 761px) {
+    .sbody__left { min-width: 300px; }
+    .scollage { display: none; }
+  }
+  @media (max-width: 760px) {
+    .shead { padding-top: 8px; padding-bottom: 8px; }
+    .shead__title { font-size: calc(64 * var(--u)); white-space: normal; }
+    .sbody { flex-direction: column; gap: 32px; padding-top: 16px; padding-bottom: 20px; }
+    .sbody__left { width: auto; min-width: 0; gap: 24px; }
+    .sbody__lede { font-size: 17px; }
+    .steps { gap: 12px; }
+    .steps li { font-size: 15px; gap: 12px; }
+    .steps__n { width: 40px; height: 40px; font-size: 15px; }
+    .scollage, .tips { display: none; }
+    .sform { padding: 20px; border-radius: 24px; width: 100%; }
+    .sform__fields { gap: 20px; }
+    .row { flex-direction: column; gap: 20px; }
+    .drop { padding: 24px 16px; }
+    .drop__title { font-size: 17px; }
+    .picker { height: 260px; }
+    .sform__done h2 { font-size: 34px; }
+  }
+</style>

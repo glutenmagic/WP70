@@ -1,0 +1,44 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+interface Props { title: string; description?: string }
+const { title, description = 'The Workers’ Party turns 70 on 3 November 2027. Seventy years. Still building.' } = Astro.props;
+const fullTitle = title === 'Home' ? 'WP70 · Seventy years. Still building.' : `${title} · WP70`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#fff4ee" />
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/Montserrat.ttf" as="font" type="font/ttf" crossorigin />
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <Nav />
+    <main class="page"><slot /></main>
+    <Footer />
+    <script>
+      // Forms have no backend yet: show the success message in place.
+      document.querySelectorAll<HTMLFormElement>('form[data-demo-form]').forEach((form) => {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!form.reportValidity()) return;
+          const ok = form.querySelector<HTMLElement>('.form-success');
+          form.querySelectorAll<HTMLElement>('[data-hide-on-success]').forEach((el) => (el.hidden = true));
+          if (ok) { ok.hidden = false; ok.setAttribute('role', 'status'); }
+          form.reset();
+        });
+      });
+      // Reveal on scroll
+      const io = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -10% 0px' });
+      document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>

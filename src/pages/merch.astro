@@ -1,0 +1,205 @@
+---
+import Base from '../layouts/Base.astro';
+import Cta from '../components/Cta.astro';
+const cats = ['All', 'Apparel', 'Stationery', 'Pins', 'Posters', 'Memorabilia', 'Bundles'];
+const products = [
+  { name: 'WP70 tee', cat: 'Apparel', photo: 'tee', bg: 'var(--sun)', tag: 'New' },
+  { name: 'Canvas tote', cat: 'Apparel', photo: 'merch', bg: 'var(--blue-soft)' },
+  { name: 'Enamel pin set', cat: 'Pins', photo: 'pins', bg: 'var(--sun)', tag: 'Limited' },
+  { name: 'Anniversary poster', cat: 'Posters', photo: 'poster', bg: 'var(--blue-soft)' },
+  { name: 'Notebook pair', cat: 'Stationery', photo: 'notebooks', bg: 'var(--paper-deep)' },
+  { name: 'The WP70 Book', cat: 'Memorabilia', photo: 'book', bg: 'var(--sun)', tag: 'Pre-order', href: '/book' },
+  { name: 'Workshop print', cat: 'Posters', photo: 'hammer', bg: 'var(--paper-deep)' },
+  { name: 'Archive print', cat: 'Memorabilia', photo: 'album', bg: 'var(--blue-soft)' },
+];
+const info = [
+  { t: 'Delivery', p: 'Islandwide delivery. Rates and timings shown at checkout.', bg: 'var(--sun)' },
+  { t: 'Self-collect', p: 'Collect from Party HQ on set days, free.', bg: 'var(--blue-soft)' },
+  { t: 'Returns', p: 'Exchange and return policy to be confirmed before launch.', bg: 'var(--paper-deep)' },
+];
+---
+<Base title="Merch" description="Designed in house, made in small runs. Every purchase goes back into the work on the ground.">
+  <section class="mhead wrap">
+    <div class="mhead__row">
+      <h1 class="mhead__title">Merch</h1>
+      <div class="mhead__intro">
+        <p>Designed in house, made in small runs. Every purchase goes back into the work on the ground.</p>
+        <span class="tag tag--sun">Launching around May 2027 · items to confirm</span>
+      </div>
+    </div>
+    <div class="mfilter" role="group" aria-label="Filter by category">
+      {cats.map((c, i) => <button class="echip" data-cat={c} aria-pressed={i === 0 ? 'true' : 'false'}>{c}</button>)}
+    </div>
+  </section>
+
+  <section class="bundle wrap" data-cat-item="Bundles">
+    <div class="bundle__block">
+      <div class="bundle__copy">
+        <span class="tag tag--sun">Bundle</span>
+        <h2 class="bundle__title">The builder’s kit</h2>
+        <p>Tee, tote, pin and notebook, packed together. The easiest gift for the volunteer who has everything except time.</p>
+        <div class="bundle__price">
+          <strong>S$ TBC</strong>
+          <Cta label="Add to cart" tone="sun" size="lg" split class="js-add" />
+        </div>
+      </div>
+      <div class="bundle__collage">
+        <div class="polaroid bundle__a" style="--r:5deg"><img src="/img/merch.jpg" alt="A WP70 tee, tote bag and notebook laid out flat" /></div>
+        <div class="polaroid bundle__b" style="--r:-8deg"><img src="/img/pins.jpg" alt="Three enamel pins in blue, yellow and cream" /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="products wrap">
+    <div class="products__head">
+      <h2 class="display">All items</h2>
+      <p class="mono"><span id="item-count">8</span> items · prices are placeholders</p>
+    </div>
+    <ul class="grid">
+      {products.map((p) => (
+        <li class="product" data-cat-item={p.cat}>
+          <div class="product__img" style={`background:${p.bg}`}>
+            <div class="photo"><img src={`/img/${p.photo}.jpg`} alt="" loading="lazy" /></div>
+            {p.tag && <span class="tag tag--ink product__tag">{p.tag}</span>}
+            {p.href
+              ? <a class="round-btn product__add" href={p.href} aria-label={`See ${p.name}`}><img src="/img/plus-ink.svg" alt="" width="18" height="18" /></a>
+              : <button class="round-btn product__add js-add" aria-label={`Add ${p.name} to cart`}><img src="/img/plus-ink.svg" alt="" width="18" height="18" /></button>}
+          </div>
+          <div class="product__meta">
+            <div><span class="mono">{p.cat}</span><h3>{p.name}</h3></div>
+            <span class="product__price">S$ TBC</span>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="products__empty" hidden>Nothing in this category yet. More items are on the way.</p>
+  </section>
+
+  <section class="minfo wrap">
+    {info.map((i) => <div class="minfo__card" style={`background:${i.bg}`}><h3>{i.t}</h3><p>{i.p}</p></div>)}
+  </section>
+
+  <div class="cart-toast" role="status" aria-live="polite" hidden>
+    <span>Shop opens around May 2027. We’ll let you know when checkout is live.</span>
+    <a href="#dispatch-email">Notify me</a>
+  </div>
+</Base>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('.mfilter .echip');
+  const items = document.querySelectorAll<HTMLElement>('.product');
+  const bundle = document.querySelector<HTMLElement>('.bundle');
+  const count = document.getElementById('item-count')!;
+  const empty = document.querySelector<HTMLElement>('.products__empty')!;
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    const cat = chip.dataset.cat!;
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+    let n = 0;
+    items.forEach((el) => {
+      const show = cat === 'All' || el.dataset.catItem === cat;
+      el.hidden = !show; if (show) n++;
+    });
+    if (bundle) bundle.hidden = !(cat === 'All' || cat === 'Bundles');
+    count.textContent = String(n);
+    empty.hidden = n > 0;
+  }));
+
+  const toast = document.querySelector<HTMLElement>('.cart-toast')!;
+  let t: number | undefined;
+  document.querySelectorAll('.js-add').forEach((b) => b.addEventListener('click', () => {
+    toast.hidden = false;
+    clearTimeout(t);
+    t = window.setTimeout(() => { toast.hidden = true; }, 4000);
+  }));
+</script>
+
+<style>
+  .mhead { padding-top: 40px; padding-bottom: 32px; display: flex; flex-direction: column; gap: 28px; }
+  .mhead__row { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+  .mhead__title { font-weight: 700; font-size: calc(206 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
+  .mhead__intro { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; width: 480px; }
+  .mhead__intro p { font-weight: 500; font-size: calc(20.2 * var(--u)); line-height: 1.35; letter-spacing: -.01em; }
+  .mfilter { display: flex; gap: 10px; flex-wrap: wrap; }
+  .echip { border: 1px solid var(--ink); background: var(--white); border-radius: 999px; padding: 12px 20px; font-weight: 700; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; transition: background .2s, color .2s; }
+  .echip[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+  .echip:hover:not([aria-pressed="true"]) { background: var(--paper-deep); }
+  [hidden] { display: none !important; }
+
+  .bundle { padding-top: 8px; padding-bottom: 40px; }
+  .bundle__block { background: var(--blue); color: var(--white); border-radius: 32px; padding: 48px; display: flex; align-items: center; gap: 48px; overflow: hidden; }
+  .bundle__copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+  .bundle__title { font-weight: 700; font-size: calc(73 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
+  .bundle__copy > p { max-width: 520px; font-size: calc(17.5 * var(--u)); line-height: 1.4; letter-spacing: -.01em; }
+  .bundle__price { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .bundle__price strong { font-size: calc(31 * var(--u)); letter-spacing: -.01em; }
+  .bundle__collage { position: relative; flex: none; width: calc(600 * var(--u)); height: calc(460 * var(--u)); }
+  .bundle__a { left: 0; top: calc(56 * var(--u)); width: calc(380 * var(--u)); height: calc(380 * var(--u)); padding: 12px; }
+  .bundle__b { left: calc(355 * var(--u)); top: calc(182 * var(--u)); width: calc(240 * var(--u)); height: calc(240 * var(--u)); }
+
+  .products { padding-top: calc(80 * var(--u)); padding-bottom: 40px; display: flex; flex-direction: column; gap: 40px; }
+  .products__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+  .products__head .mono { font-size: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 48px 20px; }
+  .product { display: flex; flex-direction: column; gap: 14px; }
+  .product__img { position: relative; aspect-ratio: 325 / 373.75; border-radius: 20px; padding: 20px; transition: transform .25s; }
+  .product:hover .product__img { transform: rotate(-1.5deg); }
+  .product__img .photo { width: 100%; height: 100%; border-radius: 12px; }
+  .product__tag { position: absolute; left: 30px; top: 30px; }
+  .product__add { position: absolute; right: 20px; bottom: 20px; width: 44px; height: 44px; background: var(--white); border: 0; }
+  .product__meta { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; text-transform: uppercase; }
+  .product__meta div { display: flex; flex-direction: column; gap: 2px; }
+  .product__meta h3 { font-weight: 700; font-size: calc(20 * var(--u)); letter-spacing: -.01em; }
+  .product__price { font-family: var(--mono); font-size: 13px; letter-spacing: .03em; white-space: nowrap; }
+  .products__empty { font-size: 16px; }
+
+  .minfo { padding-top: calc(80 * var(--u)); padding-bottom: 60px; display: flex; gap: 20px; }
+  .minfo__card { flex: 1; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 10px; }
+  .minfo__card h3 { font-weight: 700; font-size: calc(31 * var(--u)); letter-spacing: -.01em; text-transform: uppercase; }
+  .minfo__card p { font-size: 14.7px; line-height: 1.45; }
+
+  .cart-toast { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; z-index: 50; background: var(--ink); color: var(--white); border-radius: 999px; padding: 14px 16px 14px 24px; display: flex; gap: 16px; align-items: center; box-shadow: 0 12px 30px rgba(26, 13, 0, .25); font-size: 14px; max-width: calc(100vw - 32px); animation: toast-in .3s ease; }
+  .cart-toast a { background: var(--sun); color: var(--ink); border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 12px; text-transform: uppercase; white-space: nowrap; }
+  @keyframes toast-in { from { opacity: 0; translate: -50% 12px; } }
+
+  @media (max-width: 1100px) and (min-width: 761px) {
+    .grid { grid-template-columns: repeat(3, 1fr); }
+    .mhead__intro { width: 360px; }
+    .bundle__block { flex-direction: column; align-items: stretch; }
+    .bundle__collage { width: 100%; height: 420px; }
+    .bundle__a { width: 360px; height: 360px; top: 20px; }
+    .bundle__b { left: 330px; top: 160px; width: 220px; height: 220px; }
+  }
+  @media (max-width: 760px) {
+    .mhead { padding-top: 8px; padding-bottom: 24px; gap: 20px; }
+    .mhead__row { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .mhead__title { font-size: calc(98 * var(--u)); }
+    .mhead__intro { width: auto; gap: 14px; }
+    .mhead__intro p { font-size: 16px; }
+    .mfilter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); }
+    .echip { padding: 10px 16px; font-size: 12px; }
+    .bundle__block { flex-direction: column; align-items: stretch; padding: 24px 20px; gap: 12px; border-radius: 24px; }
+    .bundle__copy { gap: 16px; }
+    .bundle__title { font-size: 34px; }
+    .bundle__copy > p { font-size: 15px; }
+    .bundle__price strong { font-size: 22px; }
+    .bundle__collage { width: 100%; height: 280px; }
+    .bundle__a { left: 0; top: 16px; width: 62%; height: auto; aspect-ratio: 1; padding: 8px; }
+    .bundle__b { left: auto; right: 0; top: 110px; width: 42%; height: auto; aspect-ratio: 1; padding: 6px; }
+    .products { padding-top: 48px; gap: 20px; }
+    .products__head { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .grid { grid-template-columns: 1fr 1fr; gap: 28px 12px; }
+    .product { gap: 10px; }
+    .product__img { padding: 10px; border-radius: 16px; }
+    .product__img .photo { border-radius: 8px; }
+    .product__tag { left: 16px; top: 16px; font-size: 9px; padding: 4px 8px; }
+    .product__add { right: 14px; bottom: 14px; width: 34px; height: 34px; }
+    .product__meta { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .product__meta h3 { font-size: 15px; }
+    .product__meta .mono { font-size: 9px; }
+    .product__price { font-size: 11px; }
+    .minfo { flex-direction: column; padding-top: 48px; gap: 12px; padding-bottom: 40px; }
+    .minfo__card { padding: 20px; border-radius: 20px; }
+    .minfo__card h3 { font-size: 22px; }
+    .cart-toast { border-radius: 20px; flex-direction: column; align-items: flex-start; gap: 10px; left: 16px; right: 16px; translate: none; padding: 16px; }
+  }
+</style>

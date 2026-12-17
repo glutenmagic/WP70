@@ -1,0 +1,156 @@
+/* WP70 microsite: global tokens and shared components.
+   Desktop values come from the 1440px Figma frames; --u scales them down
+   proportionally between 760px and 1440px. Below 760px the mobile (390px)
+   frames take over via media queries. */
+
+@font-face { font-family: "Montserrat"; src: url("/fonts/Montserrat.ttf") format("truetype"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("/fonts/Fraunces.ttf") format("truetype"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("/fonts/Fraunces-Italic.ttf") format("truetype"); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Roboto Mono"; src: url("/fonts/RobotoMono.ttf") format("truetype"); font-weight: 100 700; font-style: normal; font-display: swap; }
+
+:root {
+  --ink: #111;
+  --white: #fff;
+  --paper: #fff4ee;
+  --paper-deep: #f6e7dd;
+  --stone: #6f6a66;
+  --blue: #5258d6;
+  --blue-soft: #95affd;
+  --sun: #ffbd59;
+  --red: #d65252;
+
+  --sans: "Montserrat", system-ui, sans-serif;
+  --serif: "Fraunces", Georgia, serif;
+  --mono: "Roboto Mono", ui-monospace, monospace;
+
+  --u: min(1px, calc(100vw / 1440));
+  --gutter: calc(40 * var(--u));
+}
+@media (max-width: 760px) {
+  :root { --u: calc(100vw / 390); --gutter: calc(16 * var(--u)); }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+p, h1, h2, h3, h4, ul, ol, figure, blockquote { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+.page { max-width: 1440px; margin: 0 auto; }
+.wrap { padding-left: var(--gutter); padding-right: var(--gutter); }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Type ---------- */
+.serif { font-family: var(--serif); font-style: italic; font-variation-settings: "SOFT" 0, "WONK" 1; }
+.display {
+  font-weight: 700; text-transform: uppercase; line-height: .94;
+  font-size: calc(85 * var(--u)); letter-spacing: -.03em;
+}
+.label {
+  font-weight: 700; text-transform: uppercase; font-size: calc(18 * var(--u)); letter-spacing: .02em;
+}
+.mono {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .03em; text-transform: uppercase; color: var(--stone);
+}
+.body-l { font-size: calc(24 * var(--u)); line-height: 1.3; letter-spacing: -.01em; }
+.body-m { font-size: max(15px, calc(15.6 * var(--u))); line-height: 1.5; letter-spacing: -.01em; }
+.body-s { font-size: 13.8px; line-height: 1.45; letter-spacing: -.01em; }
+.count { font-size: calc(34 * var(--u)); color: var(--stone); letter-spacing: -.03em; text-transform: none; }
+@media (max-width: 760px) {
+  .display { font-size: calc(38 * var(--u)); }
+  .label { font-size: 14px; }
+  .body-l { font-size: 15px; line-height: 1.45; }
+}
+
+/* ---------- Tags ---------- */
+.tag {
+  display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 999px;
+  font-family: var(--mono); font-weight: 500; font-size: 11px; letter-spacing: .03em; text-transform: uppercase;
+  background: var(--paper-deep); color: var(--ink); white-space: nowrap;
+}
+.tag--sun { background: var(--sun); }
+.tag--blue { background: var(--blue-soft); }
+.tag--ink { background: var(--ink); color: var(--white); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ---------- CTA pills ----------
+   Desktop: one pill with an inline arrow.
+   Mobile: pill + separate round arrow button (Squiggle pattern). */
+.cta { display: inline-flex; align-items: center; gap: 5px; --cta-h: 56px; --cta-bg: var(--blue); --cta-fg: var(--white); --cta-fs: 15px; }
+.cta__pill, .cta__arrow {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: var(--cta-h); border-radius: 999px; background: var(--cta-bg); color: var(--cta-fg);
+  transition: transform .2s ease, filter .2s ease;
+}
+.cta__pill { gap: 8px; padding: 0 32px; font-weight: 700; font-size: var(--cta-fs); letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; border: 0; }
+.cta__arrow { width: var(--cta-h); flex: none; display: none; }
+.cta__icon { width: calc(var(--cta-h) * .39); height: calc(var(--cta-h) * .39); flex: none; transition: transform .2s ease; }
+.cta:hover .cta__pill, .cta:hover .cta__arrow { filter: brightness(1.08); }
+.cta:hover .cta__icon { transform: translate(2px, -2px); }
+.cta--sun { --cta-bg: var(--sun); --cta-fg: var(--ink); }
+.cta--ink { --cta-bg: var(--ink); --cta-fg: var(--white); }
+.cta--white { --cta-bg: var(--white); --cta-fg: var(--ink); }
+.cta--xl { --cta-h: 64px; --cta-fs: 17px; }
+.cta--lg { --cta-h: 60px; --cta-fs: 16px; }
+.cta--md { --cta-h: 52px; --cta-fs: 14px; }
+.cta--sm { --cta-h: 48px; --cta-fs: 13px; }
+.cta--split .cta__pill .cta__icon { display: none; }
+.cta--split .cta__arrow { display: inline-flex; }
+@media (max-width: 760px) {
+  .cta { --cta-h: 48px !important; --cta-fs: 13px !important; }
+  .cta__pill { padding: 0 24px; }
+  .cta__pill .cta__icon { display: none; }
+  .cta__arrow { display: inline-flex; }
+}
+
+.round-btn {
+  display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 999px;
+  background: var(--ink); color: var(--white); width: 96px; height: 52px; transition: filter .2s, opacity .2s;
+}
+.round-btn:hover { filter: brightness(1.3); }
+.round-btn:disabled { opacity: .35; cursor: default; }
+.round-btn img { width: 21px; height: 21px; }
+@media (max-width: 760px) { .round-btn { width: 64px; height: 40px; } .round-btn img { width: 17px; height: 17px; } }
+
+.hairline { height: 1px; background: var(--ink); border: 0; margin: 0; }
+
+/* ---------- Tilted photo (polaroid) ---------- */
+.polaroid {
+  position: absolute; background: var(--white); border-radius: 8px; padding: 10px;
+  box-shadow: 0 12px 30px rgba(26, 13, 0, .14);
+  transform: rotate(var(--r, 0deg));
+}
+.polaroid img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
+
+/* ---------- Photo cards ---------- */
+.photo { border-radius: 16px; overflow: hidden; background: var(--paper-deep); }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- Forms ---------- */
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field > span { font-weight: 700; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; }
+.input {
+  width: 100%; height: 56px; padding: 0 24px; border-radius: 999px; border: 1px solid var(--ink);
+  background: var(--white); font-size: 14.7px; outline: none;
+}
+.input::placeholder { color: var(--stone); }
+textarea.input { height: auto; min-height: 180px; border-radius: 24px; padding: 18px 24px; resize: vertical; line-height: 1.5; }
+.input:focus { box-shadow: 0 0 0 3px var(--blue-soft); }
+
+/* Reveal-on-scroll */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+  [data-reveal].is-in { opacity: 1; transform: none; }
+}

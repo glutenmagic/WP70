@@ -1,0 +1,191 @@
+---
+import Base from '../layouts/Base.astro';
+import Cta from '../components/Cta.astro';
+import Faq from '../components/Faq.astro';
+const groups = [
+  { id: 'forums', label: 'Policy forums', tone: 'tag--blue', rows: [
+    { date: 'May 2027', title: 'Policy Forum #1', where: 'Venue to be announced · Registration opens April', photo: 'leaflet', cta: 'Register' },
+    { date: 'Jun to Jul 2027', title: 'Policy Forum #2', where: 'Venue to be announced · Speakers to follow', photo: 'crowd', cta: 'Notify me' },
+  ] },
+  { id: 'exhibitions', label: 'Community exhibitions', tone: 'tag--sun', rows: [
+    { date: 'Sep to Oct 2027', title: 'The Builders and The Tools', where: 'HDB void decks in WP wards and Party HQ · Free entry', photo: 'chairs', cta: 'See locations' },
+  ] },
+  { id: 'book', label: 'Book events', tone: '', rows: [
+    { date: 'Aug to Sep 2027', title: 'WP70 Book launch', where: 'Launch, talks and signings with contributors', photo: 'book', cta: 'Details', href: '/book' },
+  ] },
+];
+const filters = [
+  { id: 'all', label: 'All events' },
+  { id: 'forums', label: 'Policy forums' },
+  { id: 'exhibitions', label: 'Exhibitions' },
+  { id: 'book', label: 'Book events' },
+  { id: 'dinner', label: 'Anniversary dinner' },
+];
+const faqs = [
+  { q: 'When do tickets go on sale?', a: 'Ticket details will be announced here and in the WP70 dispatch. Sign up below to hear first.' },
+  { q: 'Can I buy a whole table?', a: 'Yes. Tables of ten will be available for branches, volunteer teams and families. Details come with the ticket release.' },
+  { q: 'Is there a dress code?', a: 'Smart casual. Party blue is very welcome but never required.' },
+  { q: 'Can I bring my kids?', a: 'Of course. Children are welcome and there will be a quieter corner for little ones.' },
+];
+---
+<Base title="Events" description="Forums, exhibitions in our void decks, book talks and one big dinner.">
+  <section class="ehead wrap">
+    <h1 class="ehead__title">Events</h1>
+    <div class="ehead__row">
+      <p>Forums, exhibitions in our void decks, book talks and one big dinner. Come build with us in person.</p>
+      <span class="tag tag--sun">Dates are targets: to confirm with each owner</span>
+    </div>
+  </section>
+
+  <div class="efilter wrap" role="group" aria-label="Filter events">
+    {filters.map((f, i) => <button class="echip" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label}</button>)}
+  </div>
+
+  <section class="featured wrap" data-group="dinner" id="dinner">
+    <div class="featured__block">
+      <img class="featured__squiggle" src="/img/squiggle-events.svg" alt="" width="900" height="520" />
+      <div class="featured__copy">
+        <div class="tags"><span class="tag" style="background:#fff">Anniversary dinner</span><span class="tag" style="background:var(--blue);color:#fff">3 Nov 2027</span><span class="tag" style="background:var(--paper)">Tickets on sale soon</span></div>
+        <h2 class="featured__title">Seventy years<br />at one table</h2>
+        <p>A night for volunteers, members and friends, old and new. Dinner, a short programme and a lot of familiar faces.</p>
+        <div class="featured__actions">
+          <Cta href="#dispatch-email" label="Get tickets" tone="ink" size="lg" split />
+          <a href="#schedule" class="featured__link">Programme</a>
+          <a href="#faqs" class="featured__link">FAQs</a>
+        </div>
+      </div>
+      <div class="polaroid featured__photo" style="--r:-5deg"><img src="/img/banquet.jpg" alt="A banquet hall set with round tables" /></div>
+    </div>
+  </section>
+
+  <section class="schedule wrap" id="schedule">
+    <h2 class="display">What’s coming</h2>
+    {groups.map((g) => (
+      <div class="sgroup" data-group={g.id}>
+        <div class="sgroup__label"><span class:list={['tag', g.tone]}>{g.label}</span></div>
+        <ul class="sgroup__rows">
+          {g.rows.map((r) => (
+            <li class="srow">
+              <div class="photo srow__photo"><img src={`/img/${r.photo}.jpg`} alt="" loading="lazy" /></div>
+              <div class="srow__copy">
+                <p class="mono">{r.date}</p>
+                <h3>{r.title}</h3>
+                <p class="srow__where">{r.where}</p>
+              </div>
+              <Cta href={r.href ?? '#dispatch-email'} label={r.cta} size="md" split />
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+
+  <section class="themes wrap" data-group="exhibitions">
+    <div class="themes__head">
+      <h2 class="display">In the void decks</h2>
+      <p>Two themes, built with residents.<br />Pop-ups move ward to ward.</p>
+    </div>
+    <div class="themes__cards">
+      <article class="theme" style="--bg:var(--blue-soft)">
+        <div class="photo theme__photo"><img src="/img/walkers.jpg" alt="" loading="lazy" /></div>
+        <h3>The Builders</h3>
+        <p>Volunteers, residents and members, in their own words.</p>
+        <div class="tags"><span class="tag" style="background:#fff">Volunteers</span><span class="tag" style="background:#fff">Residents</span><span class="tag" style="background:#fff">Members</span></div>
+      </article>
+      <article class="theme" style="--bg:var(--sun)">
+        <div class="photo theme__photo"><img src="/img/hammer.jpg" alt="" loading="lazy" /></div>
+        <h3>The Tools</h3>
+        <p>The everyday objects that did the heavy lifting.</p>
+        <div class="tags"><span class="tag" style="background:#fff">Folding tables</span><span class="tag" style="background:#fff">Plastic chairs</span><span class="tag" style="background:#fff">Loudhailers</span></div>
+      </article>
+    </div>
+  </section>
+
+  <div id="faqs" data-group="dinner"><Faq title="Dinner FAQs" items={faqs} /></div>
+</Base>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  chips.forEach((c) => c.addEventListener('click', () => {
+    const f = c.dataset.filter!;
+    chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+    document.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => { g.hidden = f !== 'all' && g.dataset.group !== f; });
+  }));
+</script>
+
+<style>
+  .ehead { padding-top: 40px; padding-bottom: 24px; display: flex; flex-direction: column; gap: 32px; }
+  .ehead__title { font-weight: 700; font-size: calc(338 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
+  .ehead__row { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+  .ehead__row p { max-width: 620px; font-weight: 500; font-size: calc(23.9 * var(--u)); line-height: 1.3; letter-spacing: -.01em; }
+  .efilter { display: flex; gap: 10px; flex-wrap: wrap; padding-bottom: 40px; }
+  .echip { border: 1px solid var(--ink); background: var(--white); border-radius: 999px; padding: 12px 20px; font-weight: 700; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; transition: background .2s, color .2s; }
+  .echip[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+  .echip:hover:not([aria-pressed="true"]) { background: var(--paper-deep); }
+  [data-group][hidden] { display: none !important; }
+
+  .featured__block { position: relative; background: var(--sun); border-radius: 32px; height: calc(620 * var(--u)); min-height: 500px; overflow: hidden; }
+  .featured__squiggle { position: absolute; left: calc(520 * var(--u)); top: calc(80 * var(--u)); width: calc(900 * var(--u)); height: calc(520 * var(--u)); max-width: none; pointer-events: none; }
+  .featured__copy { position: absolute; left: 56px; top: 56px; display: flex; flex-direction: column; gap: 24px; align-items: flex-start; z-index: 2; }
+  .featured__title { font-weight: 700; font-size: calc(78 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
+  .featured__copy > p { max-width: 520px; font-size: calc(18.4 * var(--u)); line-height: 1.4; letter-spacing: -.01em; }
+  .featured__actions { display: flex; align-items: center; gap: 16px; }
+  .featured__link { font-weight: 700; font-size: 14px; letter-spacing: .02em; text-transform: uppercase; }
+  .featured__link:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .featured__photo { left: calc(775 * var(--u)); top: calc(86 * var(--u)); width: calc(520 * var(--u)); height: calc(380 * var(--u)); box-shadow: 0 12px 30px rgba(26, 13, 0, .18); }
+
+  .schedule { padding-top: calc(120 * var(--u)); padding-bottom: 40px; display: flex; flex-direction: column; gap: 40px; }
+  .sgroup { display: flex; gap: 40px; }
+  .sgroup__label { width: calc(330 * var(--u)); flex: none; }
+  .sgroup__rows { flex: 1; border-top: 1px solid var(--ink); }
+  .srow { display: flex; align-items: center; gap: 32px; padding: 28px 0; border-bottom: 1px solid var(--ink); }
+  .srow__photo { width: 220px; height: 150px; border-radius: 12px; flex: none; }
+  .srow__copy { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .srow__copy .mono { font-size: 12px; }
+  .srow__copy h3 { font-weight: 700; font-size: calc(31 * var(--u)); line-height: .9; letter-spacing: -.01em; text-transform: uppercase; }
+  .srow__where { font-size: 13.8px; }
+
+  .themes { padding-top: calc(100 * var(--u)); padding-bottom: 40px; display: flex; flex-direction: column; gap: 40px; }
+  .themes__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+  .themes__head p { font-size: 16.6px; line-height: 1.4; }
+  .themes__cards { display: flex; gap: 20px; }
+  .theme { flex: 1; background: var(--bg); border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 20px; }
+  .theme__photo { height: calc(360 * var(--u)); min-height: 200px; border-radius: 18px; }
+  .theme h3 { font-weight: 700; font-size: calc(50 * var(--u)); line-height: .94; letter-spacing: -.03em; }
+  .theme > p { font-size: 16.6px; }
+
+  @media (max-width: 1100px) and (min-width: 761px) {
+    .srow { flex-wrap: wrap; }
+    .srow__photo { width: 160px; height: 110px; }
+    .featured__photo { left: auto; right: -20px; }
+  }
+  @media (max-width: 760px) {
+    .ehead { padding-top: 8px; gap: 16px; }
+    .ehead__title { font-size: calc(96 * var(--u)); }
+    .ehead__row { flex-direction: column; align-items: flex-start; }
+    .ehead__row p { font-size: 17px; }
+    .efilter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 24px; }
+    .echip { padding: 10px 16px; font-size: 12px; }
+    .featured__block { height: auto; min-height: 0; border-radius: 24px; padding: 24px 20px 300px; }
+    .featured__squiggle { display: none; }
+    .featured__copy { position: relative; left: auto; top: auto; gap: 16px; }
+    .featured__title { font-size: 34px; }
+    .featured__copy > p { font-size: 15px; }
+    .featured__actions { flex-wrap: wrap; }
+    .featured__photo { left: 20px; right: 20px; top: auto; bottom: 30px; width: auto; height: 240px; padding: 6px; }
+    .schedule { padding-top: 56px; gap: 24px; }
+    .sgroup { flex-direction: column; gap: 12px; }
+    .sgroup__label { width: auto; }
+    .srow { flex-wrap: wrap; gap: 14px; padding: 20px 0; }
+    .srow__photo { width: 100px; height: 80px; }
+    .srow__copy { flex-basis: calc(100% - 114px); }
+    .srow__copy h3 { font-size: 18px; }
+    .themes { padding-top: 56px; gap: 20px; }
+    .themes__head { flex-direction: column; align-items: flex-start; }
+    .themes__cards { flex-direction: column; }
+    .theme { padding: 16px; border-radius: 20px; gap: 14px; }
+    .theme__photo { height: 200px; }
+    .theme h3 { font-size: 30px; }
+    .theme > p { font-size: 14px; }
+  }
+</style>
