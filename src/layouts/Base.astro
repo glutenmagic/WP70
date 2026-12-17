@@ -21,8 +21,9 @@ const fullTitle = title === 'Home' ? 'WP70 · Seventy years. Still building.' : 
     <meta name="robots" content="noindex" />
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <Nav />
-    <main class="page"><slot /></main>
+    <main class="page" id="main" tabindex="-1"><slot /></main>
     <Footer />
     <script>
       // Forms have no backend yet: show the success message in place.
@@ -32,7 +33,12 @@ const fullTitle = title === 'Home' ? 'WP70 · Seventy years. Still building.' : 
           if (!form.reportValidity()) return;
           const ok = form.querySelector<HTMLElement>('.form-success');
           form.querySelectorAll<HTMLElement>('[data-hide-on-success]').forEach((el) => (el.hidden = true));
-          if (ok) { ok.hidden = false; ok.setAttribute('role', 'status'); }
+          if (ok) {
+            ok.hidden = false; ok.setAttribute('role', 'status');
+            // Focus the thank-you message so keyboard focus is not lost with the hidden fields.
+            const target = ok.querySelector<HTMLElement>('h2, h3') ?? ok;
+            target.tabIndex = -1; target.style.outline = 'none'; target.focus({ preventScroll: true });
+          }
           form.reset();
         });
       });

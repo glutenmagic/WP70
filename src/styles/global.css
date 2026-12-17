@@ -17,7 +17,7 @@
   --blue: #5258d6;
   --blue-soft: #95affd;
   --sun: #ffbd59;
-  --red: #d65252;
+  --red: #c24444;
 
   --sans: "Montserrat", system-ui, sans-serif;
   --serif: "Fraunces", Georgia, serif;
@@ -46,7 +46,11 @@ p, h1, h2, h3, h4, ul, ol, figure, blockquote { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+/* Two-tone focus ring: an ink outline with a white halo inside, visible on every surface. */
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--white); }
+.skip-link { position: absolute; left: 16px; top: -100px; z-index: 200; background: var(--ink); color: var(--white); padding: 16px 24px; border-radius: 999px; font-weight: 700; font-size: 14px; }
+.skip-link:focus { top: 16px; }
+main:focus { outline: none; box-shadow: none; }
 
 .page { max-width: 1440px; margin: 0 auto; }
 .wrap { padding-left: var(--gutter); padding-right: var(--gutter); }
@@ -80,6 +84,9 @@ button { cursor: pointer; }
   font-family: var(--mono); font-weight: 500; font-size: 11px; letter-spacing: .03em; text-transform: uppercase;
   background: var(--paper-deep); color: var(--ink); white-space: nowrap;
 }
+/* Long tags may wrap so they never run off narrow screens (WCAG 1.4.10). */
+.tag { max-width: 100%; }
+@media (max-width: 760px) { .tag { white-space: normal; } }
 .tag--sun { background: var(--sun); }
 .tag--blue { background: var(--blue-soft); }
 .tag--ink { background: var(--ink); color: var(--white); }
@@ -87,7 +94,7 @@ button { cursor: pointer; }
 
 /* ---------- CTA pills ----------
    One pill with the arrow inside it, on every screen size. */
-.cta { display: inline-flex; align-items: center; gap: 4px; --cta-h: 56px; --cta-bg: var(--blue); --cta-fg: var(--white); --cta-fs: 15px; }
+.cta { border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; --cta-h: 56px; --cta-bg: var(--blue); --cta-fg: var(--white); --cta-fs: 15px; }
 .cta__pill {
   display: inline-flex; align-items: center; justify-content: center;
   height: var(--cta-h); border-radius: 999px; background: var(--cta-bg); color: var(--cta-fg);
@@ -141,10 +148,11 @@ button { cursor: pointer; }
 }
 .input::placeholder { color: var(--stone); }
 textarea.input { height: auto; min-height: 180px; border-radius: 24px; padding: 24px 24px; resize: vertical; line-height: 1.5; }
-.input:focus { box-shadow: 0 0 0 3px var(--blue-soft); }
+.input:focus-visible, .input:focus { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--white); }
+.input[aria-invalid="true"] { border-color: var(--red); border-width: 2px; }
 
 /* Reveal-on-scroll */
 @media (prefers-reduced-motion: no-preference) {
   [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
-  [data-reveal].is-in { opacity: 1; transform: none; }
+  [data-reveal].is-in, [data-reveal]:focus-within { opacity: 1; transform: none; }
 }

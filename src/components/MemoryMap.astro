@@ -62,7 +62,7 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
 
       {variant === 'teaser' && (
         <>
-          <div class="mmap__chips" role="group" aria-label="Filter by decade">
+          <div class="mmap__chips" data-cover role="group" aria-label="Filter by decade">
             {decades.map((d) => <button class="chip" data-decade={d.id} aria-pressed={d.id === 'all' ? 'true' : 'false'}>{d.label}</button>)}
           </div>
           <article class="mcard" data-card aria-live="polite">
@@ -83,7 +83,7 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
 
       {variant === 'full' && (
         <>
-          <div class="mmap__topbar">
+          <div class="mmap__topbar" data-cover>
             <button class="icon-btn mmap__back" data-reset aria-label="Show whole island"><img src="/img/arrow-w-ink.svg" alt="" /></button>
             <p class="mmap__ward-chip" data-ward-chip></p>
             <a class="icon-btn mmap__list" href="#latest" aria-label="Jump to latest memories"><img src="/img/icon-menu.svg" alt="" /></a>
@@ -113,7 +113,7 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
               <button class="round-btn" data-next aria-label="Next memory"><img src="/img/arrow-e-white.svg" alt="" /></button>
             </div>
           </aside>
-          <div class="mmap__scrubber" aria-hidden="true">
+          <div class="mmap__scrubber" data-cover aria-hidden="true">
             {[1957, 1967, 1977, 1987, 1997, 2007, 2017, 2027].map((y) => <span data-year={y}>{y}</span>)}
           </div>
           <p class="mmap__empty" data-empty hidden>No memories match these filters yet. <a href="/submit">Be the first to add one.</a></p>
@@ -201,10 +201,37 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
       const ctm = svg.getScreenCTM(); if (!ctm) return;
       const sr = stage.getBoundingClientRect();
       const pt = svg.createSVGPoint();
-      all.forEach((m) => {
+      const pos = all.map((m) => {
         const el = pins.get(m.id)!; pt.x = m.point[0]; pt.y = m.point[1];
         const s = pt.matrixTransform(ctm);
-        el.style.transform = `translate(${s.x - sr.left}px, ${s.y - sr.top}px) translate(-50%, -50%)`;
+        return { el, x: s.x - sr.left, y: s.y - sr.top, r: el.offsetWidth / 2, on: !el.classList.contains('is-hidden') };
+      });
+      // Nudge overlapping pins apart so every pin can be seen, clicked and focused (WCAG 2.4.11, 2.5.8).
+      const live = pos.filter((p) => p.on);
+      for (let it = 0; it < 12; it++) {
+        let moved = false;
+        for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
+          const a = live[i], b = live[j];
+          let dx = b.x - a.x, dy = b.y - a.y; let d = Math.hypot(dx, dy);
+          const min = a.r + b.r + 4;
+          if (d >= min) continue;
+          if (d < 0.01) { dx = 1; dy = 0; d = 1; }
+          const push = (min - d) / 2; const ux = dx / d, uy = dy / d;
+          a.x -= ux * push; a.y -= uy * push; b.x += ux * push; b.y += uy * push; moved = true;
+        }
+        if (!moved) break;
+      }
+      // Areas that cover the map: the memory card or story panel.
+      const covers = [...root.querySelectorAll<HTMLElement>('[data-card], [data-cover]')]
+        .filter((c) => stage.contains(c) || c.offsetParent).map((c) => c.getBoundingClientRect())
+        .filter((c) => c.width > 0).map((c) => ({ l: c.left - sr.left, t: c.top - sr.top, r: c.right - sr.left, b: c.bottom - sr.top }));
+      pos.forEach((p) => {
+        p.el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`;
+        const outside = p.x < p.r || p.y < p.r || p.x > sr.width - p.r || p.y > sr.height - p.r;
+        const covered = covers.some((c) => p.x + p.r > c.l && p.x - p.r < c.r && p.y + p.r > c.t && p.y - p.r < c.b);
+        const off = outside || covered;
+        p.el.classList.toggle('is-off', p.on && off);
+        p.el.tabIndex = p.on && !off ? 0 : -1;
       });
     }
 
@@ -252,6 +279,7 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
     function render(zoom = true) {
       const vis = new Set(visible().map((m) => m.id));
       pins.forEach((el, id) => { el.classList.toggle('is-hidden', !vis.has(id)); el.tabIndex = vis.has(id) ? 0 : -1; });
+      placePins();
       const counts = new Map<string, number>();
       visible().forEach((m) => counts.set(m.ward, (counts.get(m.ward) ?? 0) + 1));
       wardPaths.forEach((p, w) => {
@@ -328,6 +356,8 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
   .pin:hover img { transform: scale(1.06); }
   .pin.is-selected { width: 84px; height: 84px; background: var(--sun); z-index: 2; }
   .pin.is-hidden { opacity: 0; pointer-events: none; }
+  .pin.is-off { visibility: hidden; }
+  .pin:focus-visible { z-index: 3; }
   .mmap--full .pin { width: 64px; height: 64px; }
   .mmap--full .pin.is-selected { width: 96px; height: 96px; }
 

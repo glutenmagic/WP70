@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import mapSvg from '../assets/sg-map.svg?raw';
+import { wardOrder, titleCase } from '../data/memories';
+const allWards = [...wardOrder].sort();
 const steps = [
   { n: 1, label: 'Add a photo or scan', bg: 'var(--sun)' },
   { n: 2, label: 'Tell the story in your words', bg: 'var(--blue-soft)' },
@@ -36,35 +38,38 @@ const steps = [
           <span class="drop__previews" data-previews></span>
         </label>
         <div class="row">
-          <label class="field"><span>Your name</span><input class="input input--paper" name="name" placeholder="Mei Ling" required autocomplete="name" /></label>
-          <label class="field"><span>Email</span><input class="input input--paper" type="email" name="email" placeholder="you@email.com" required autocomplete="email" /></label>
+          <label class="field"><span>Your name (required)</span><input class="input input--paper" name="name" placeholder="Mei Ling" required autocomplete="name" /></label>
+          <label class="field"><span>Email (required)</span><input class="input input--paper" type="email" name="email" placeholder="you@email.com" required autocomplete="email" /></label>
         </div>
         <div class="row">
-          <label class="field"><span>Year</span><input class="input input--paper" name="year" type="number" min="1957" max="2027" placeholder="1991" required /></label>
+          <label class="field"><span>Year (required)</span><input class="input input--paper" name="year" type="number" min="1957" max="2027" placeholder="1991" required /></label>
           <label class="field"><span>Event or theme</span><input class="input input--paper" name="event" placeholder="Election night" /></label>
         </div>
-        <label class="field"><span>Your story</span><textarea class="input input--paper" name="story" rows="7" placeholder="Start with where you were and who was with you..." required></textarea></label>
+        <label class="field"><span>Your story (required)</span><textarea class="input input--paper" name="story" rows="7" placeholder="Start with where you were and who was with you..." required></textarea></label>
         <div class="field">
-          <span id="where-label">Where did it happen?</span>
-          <div class="picker" data-picker aria-labelledby="where-label">
-            <div class="picker__map" set:html={mapSvg}></div>
+          <label for="ward-select" id="where-label">Where did it happen?</label>
+          <select id="ward-select" class="input input--paper picker__select" name="ward" data-ward-select>
+            <option value="">Choose a ward, or tap the map</option>
+            {allWards.map((w) => <option value={w}>{titleCase(w)}</option>)}
+          </select>
+          <div class="picker" data-picker role="group" aria-labelledby="where-label">
+            <div class="picker__map" aria-hidden="true" set:html={mapSvg}></div>
             <div class="picker__pin" data-pin hidden><span class="picker__label" data-pin-label>Hougang</span><img src="/img/pin-dot.svg" alt="" width="18" height="18" /></div>
-            <p class="picker__hint" data-pin-hint>Tap the map to drop a pin</p>
+            <p class="picker__hint" data-pin-hint>Tap the map or choose a ward above</p>
           </div>
-          <input type="hidden" name="ward" data-ward-input />
         </div>
         <label class="consent">
           <input type="checkbox" name="consent" required class="visually-hidden" />
           <span class="consent__box"><img src="/img/check-white.svg" alt="" /></span>
-          <span>I took this photo or have the owner’s permission, and I’m happy for WP70 to share it on this site and in the anniversary book.</span>
+          <span>(Required) I took this photo or have the owner’s permission, and I’m happy for WP70 to share it on this site and in the anniversary book.</span>
         </label>
-        <p class="sform__error" data-error hidden>Please fill in your name, email, year and story, and tick the consent box.</p>
+        <p class="sform__error" id="sform-error" data-error role="alert" hidden>Please fill in your name, email, year and story, and tick the consent box.</p>
         <button type="submit" class="cta cta--xl cta--split" style="background:none;border:0;padding:0">
           <span class="cta__pill">Send my memory<img class="cta__icon" src="/img/arrow-ne-white.svg" alt="" /></span>
         </button>
       </div>
       <div class="form-success sform__done" hidden>
-        <h2>Thank you!</h2>
+        <h2 tabindex="-1" data-done-heading>Thank you!</h2>
         <p>Your memory is with the WP70 team. We read every one and will email you before it goes up on the map.</p>
         <a class="cta cta--sun" href="/through-our-eyes"><span class="cta__pill">Explore the map<img class="cta__icon" src="/img/arrow-ne-ink.svg" alt="" /></span></a>
       </div>
@@ -99,7 +104,7 @@ const steps = [
   svg.setAttribute('preserveAspectRatio', 'xMinYMin slice');
   const pin = picker.querySelector<HTMLElement>('[data-pin]')!;
   const label = picker.querySelector<HTMLElement>('[data-pin-label]')!;
-  const input = form.querySelector<HTMLInputElement>('[data-ward-input]')!;
+  const select = form.querySelector<HTMLSelectElement>('[data-ward-select]')!;
   const title = (w: string) => w.toLowerCase().replace(/(^|[\s-])\w/g, (m) => m.toUpperCase());
 
   // Hover outline: a copy of the hovered ward drawn on top, so neighbours never cover its edge.
@@ -113,25 +118,49 @@ const steps = [
     p.addEventListener('pointerleave', () => hover.classList.remove('is-on'));
     });
   }
-  picker.addEventListener('click', (e) => {
-    const target = (e.target as Element).closest('[data-ward]') as SVGPathElement | null;
-    if (!target) return;
+  const choose = (target: SVGPathElement, x?: number, y?: number) => {
     const r = picker.getBoundingClientRect();
+    if (x === undefined || y === undefined) { const b = target.getBoundingClientRect(); x = b.left + b.width / 2; y = b.top + b.height / 2; }
     svg.querySelectorAll('.is-active').forEach((p) => p.classList.remove('is-active'));
     target.classList.add('is-active');
     target.parentNode!.appendChild(target); // keep its outline above its neighbours
     const h = target.parentNode!.querySelector('.ward-hover'); if (h) target.parentNode!.appendChild(h);
     pin.hidden = false;
-    pin.style.left = `${e.clientX - r.left}px`; pin.style.top = `${e.clientY - r.top}px`;
+    pin.style.left = `${x - r.left}px`; pin.style.top = `${y - r.top}px`;
     label.textContent = title(target.dataset.ward!);
-    input.value = target.dataset.ward!;
+    select.value = target.dataset.ward!;
     picker.querySelector<HTMLElement>('[data-pin-hint]')!.hidden = true;
+  };
+  picker.addEventListener('click', (e) => {
+    const target = (e.target as Element).closest('[data-ward]') as SVGPathElement | null;
+    if (target) choose(target, e.clientX, e.clientY);
+  });
+  // Keyboard and screen reader route: the ward list drives the same pin.
+  select.addEventListener('change', () => {
+    const target = svg.querySelector<SVGPathElement>(`[data-ward="${CSS.escape(select.value)}"]`);
+    if (target) choose(target);
+    else { pin.hidden = true; svg.querySelectorAll('.is-active').forEach((p) => p.classList.remove('is-active')); }
   });
 
-  form.addEventListener('submit', () => {
+  form.addEventListener('submit', (e) => {
     const err = form.querySelector<HTMLElement>('[data-error]')!;
-    err.hidden = form.checkValidity();
-    if (form.checkValidity()) window.scrollTo({ top: form.getBoundingClientRect().top + scrollY - 40, behavior: 'smooth' });
+    const fields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]');
+    fields.forEach((f) => {
+      const bad = !f.checkValidity();
+      if (bad) { f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', 'sform-error'); }
+      else { f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); }
+    });
+    const ok = form.checkValidity();
+    err.hidden = ok;
+    if (!ok) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      return;
+    }
+    // Success: the shared demo handler hides the fields and focuses the thank-you heading.
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: form.getBoundingClientRect().top + scrollY - 104, behavior: 'smooth' });
+    });
   }, { capture: true });
 </script>
 
@@ -160,7 +189,7 @@ const steps = [
   textarea.input--paper { height: 200px; min-height: 200px; }
   .drop { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 40px; background: var(--paper); border: 2px dashed var(--blue); border-radius: 24px; text-align: center; cursor: pointer; transition: background .2s; }
   .drop.is-over, .drop:hover { background: #fde9dc; }
-  .drop:focus-within { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .drop:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--white); }
   .drop__btn { width: 64px; height: 64px; border-radius: 999px; background: var(--blue); display: inline-flex; align-items: center; justify-content: center; }
   .drop__btn img { width: 26px; height: 26px; }
   .drop__title { font-weight: 700; font-size: 23px; letter-spacing: -.01em; text-transform: uppercase; }
@@ -186,8 +215,10 @@ const steps = [
   .consent__box img { width: 14px; height: 14px; opacity: 0; }
   .consent input:checked + .consent__box { background: var(--blue); }
   .consent input:checked + .consent__box img { opacity: 1; }
-  .consent input:focus-visible + .consent__box { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .consent input:focus-visible + .consent__box { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--white); }
   .sform__error { color: var(--red); font-weight: 600; font-size: 14px; }
+  .picker__select { appearance: auto; }
+  .sform__done h2:focus { outline: none; box-shadow: none; }
   .sform__done { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; padding: 40px 0; color: var(--ink); }
   .sform__done[hidden] { display: none; }
   .sform__done h2 { font-weight: 700; font-size: 50px; line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }

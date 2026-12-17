@@ -5,8 +5,8 @@ import Cta from './Cta.astro';
   <div class="footer__panel">
     <div class="footer__top">
       <div class="footer__card" id="get-involved">
-        <h2 class="footer__title">Help build the next seventy</h2>
-        <p class="footer__lede">WP70 is run by volunteers and paid for by supporters. Give an evening, or chip in to keep it going.</p>
+        <h2 class="footer__title">Keep building with us</h2>
+        <p class="footer__lede">Give an evening, or give what you can. Every volunteer and every dollar keeps the work going.</p>
         <div class="footer__actions">
           <Cta href="/volunteer" label="Volunteer" />
           <Cta href="/donate" label="Donate" tone="ink" />
@@ -58,10 +58,10 @@ import Cta from './Cta.astro';
   .footer__cols { display: flex; gap: calc(72 * var(--u)); }
   .footer__col { display: flex; flex-direction: column; gap: 8px; white-space: nowrap; }
   .footer__col h3 { font-weight: 700; font-size: 17px; letter-spacing: .02em; text-transform: uppercase; }
-  .footer__col a { font-size: 14.7px; letter-spacing: -.01em; width: fit-content; }
+  .footer__col a { font-size: 14.7px; letter-spacing: -.01em; width: fit-content; min-height: 24px; display: inline-flex; align-items: center; }
   .footer__col a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .footer__mob { display: none; }
-  .footer__wordmark { display: flex; gap: 24px; align-items: flex-start; height: calc(387 * var(--u)); }
+  .footer__wordmark { pointer-events: none; display: flex; gap: 24px; align-items: flex-start; height: calc(387 * var(--u)); }
   .footer__wordmark p { font-weight: 700; font-size: calc(320 * var(--u)); line-height: .94; letter-spacing: -.03em; white-space: nowrap; }
   .footer__wordmark img { width: calc(273 * var(--u)); height: calc(330 * var(--u)); }
   .footer__bottom { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; letter-spacing: .03em; text-transform: uppercase; }
@@ -77,11 +77,13 @@ import Cta from './Cta.astro';
     .footer__card { width: 100%; padding: 24px; border-radius: 18px; gap: 16px; }
     .footer__title { font-size: 24px; }
     .footer__lede { font-size: 13px; }
+    .footer__actions { flex-direction: column; }
+    .footer__actions :global(.cta), .footer__actions :global(.cta__pill) { width: 100%; justify-content: center; }
     .footer__cols { gap: 32px; }
-    .footer__col { gap: 8px; }
+    .footer__col { gap: 4px; }
     .footer__col h3 { font-size: 13px; }
     .footer__col a { font-size: 12.9px; }
-    .footer__col--write, .footer__desk { display: none; }
+    .footer__col--write, .footer__desk, .footer__col a.footer__desk { display: none; }
     .footer__mob { display: inline; }
     .footer__wordmark { height: auto; }
     .footer__wordmark p { font-size: calc(103 * var(--u)); line-height: .96; }

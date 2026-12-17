@@ -68,8 +68,8 @@ const events = [
       </div>
     </div>
     <div class="builders" id="builders">
-      <h2 class="display builders__title">Meet the builders <span class="count">(07)</span></h2>
-      <div class="builders__row">
+      <h2 class="display builders__title">Meet the builders <span class="count">({String(builders.length).padStart(2, '0')})</span></h2>
+      <div class="builders__row" tabindex="0" role="region" aria-label="Meet the builders">
         {builders.map((b) => (
           <article class="bcard" style={`--r:${b.r}deg; --y:${b.y}`}>
             <div class="bcard__photo"><img src={`/img/${b.photo}.jpg`} alt="" loading="lazy" /></div>
@@ -114,7 +114,7 @@ const events = [
     <div class="ways__grid">
       {ways.map((w) => (
         <article class="wcard" data-reveal>
-          <a href={w.href} class="photo wcard__photo"><img src={`/img/${w.photo}.jpg`} alt="" loading="lazy" /></a>
+          <a href={w.href} class="photo wcard__photo" aria-hidden="true" tabindex="-1"><img src={`/img/${w.photo}.jpg`} alt="" loading="lazy" /></a>
           <div class="wcard__body">
             <div class="wcard__tags">{w.tags.map(([t, tone]) => <span class:list={['tag', tone && `tag--${tone}`]}>{t}</span>)}</div>
             <div class="wcard__copy">
@@ -131,7 +131,7 @@ const events = [
   <!-- Voices -->
   <section class="voices wrap" data-carousel>
     <h2 class="display">Hear it from<br />the ground</h2>
-    <div class="voices__track" data-track>
+    <div class="voices__track" data-track tabindex="0" role="region" aria-label="Quotes from volunteers">
       {voices.map((v) => (
         <blockquote class="qcard" style={`--bg:${v.bg}; --fg:${v.fg}`}>
           <div>
@@ -207,10 +207,11 @@ const events = [
   .hero__intro { position: absolute; left: 0; top: calc(70 * var(--u)); display: flex; flex-direction: column; gap: 32px; z-index: 2; }
   .hero__intro p { width: calc(500 * var(--u)); min-width: 300px; }
   .hero__ctas { display: flex; gap: 16px; flex-wrap: wrap; }
-  .hero__p { animation: float 7s ease-in-out infinite; }
+  /* One short float on load, under 5 seconds, so it needs no pause control (WCAG 2.2.2). */
+  .hero__p { animation: float 4.8s ease-in-out 1; }
   .hero__p--voiddeck { left: calc(616 * var(--u)); top: calc(26 * var(--u)); width: calc(380 * var(--u)); height: calc(470 * var(--u)); }
-  .hero__p--corridor { left: calc(938 * var(--u)); top: calc(126 * var(--u)); width: calc(330 * var(--u)); height: calc(400 * var(--u)); animation-delay: -2s; }
-  .hero__p--kopi { left: calc(1043 * var(--u)); top: calc(21 * var(--u)); width: calc(300 * var(--u)); height: calc(240 * var(--u)); animation-delay: -4s; }
+  .hero__p--corridor { left: calc(938 * var(--u)); top: calc(126 * var(--u)); width: calc(330 * var(--u)); height: calc(400 * var(--u)); animation-delay: -1.2s; }
+  .hero__p--kopi { left: calc(1043 * var(--u)); top: calc(21 * var(--u)); width: calc(300 * var(--u)); height: calc(240 * var(--u)); animation-delay: -2.4s; }
   .hero__sticker {
     position: absolute; left: calc(863 * var(--u)); top: calc(444 * var(--u)); width: calc(150 * var(--u)); height: calc(150 * var(--u));
     border-radius: 999px; background: var(--sun); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
@@ -307,8 +308,8 @@ const events = [
   @media (max-width: 1100px) and (min-width: 761px) {
     .bcard { width: 250px; }
     .bcard__photo { height: 240px; }
-    .builders__row { min-height: 420px; }
-    .toe__copy { width: 360px; font-size: 16px; }
+    .builders__row { min-height: 0; height: auto; flex-wrap: wrap; justify-content: center; gap: 32px; }
+    .toe__copy { width: auto; max-width: 360px; font-size: 16px; }
     .wcard__body { flex-direction: column; }
     .wcard__tags { width: auto; flex-direction: row; flex-wrap: wrap; }
     .qcard { height: 440px; }

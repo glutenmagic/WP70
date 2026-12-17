@@ -39,6 +39,7 @@ const faqs = [
 
   <div class="efilter wrap" role="group" aria-label="Filter events">
     {filters.map((f, i) => <button class="echip" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label}</button>)}
+    <p class="visually-hidden" role="status" data-filter-status></p>
   </div>
 
   <section class="featured wrap" data-group="dinner" id="dinner">
@@ -110,13 +111,15 @@ const faqs = [
     const f = c.dataset.filter!;
     chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
     document.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => { g.hidden = f !== 'all' && g.dataset.group !== f; });
+    const n = document.querySelectorAll('.srow:not([hidden] .srow), .featured:not([hidden])').length;
+    document.querySelector<HTMLElement>('[data-filter-status]')!.textContent = `Showing ${c.textContent!.trim().toLowerCase()}: ${n} ${n === 1 ? 'event' : 'events'}`;
   }));
 </script>
 
 <style>
   .ehead { padding-top: 40px; padding-bottom: 24px; display: flex; flex-direction: column; gap: 32px; }
   .ehead__title { font-weight: 700; font-size: calc(338 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
-  .ehead__row { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+  .ehead__row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; }
   .ehead__row p { max-width: 620px; font-weight: 500; font-size: calc(23.9 * var(--u)); line-height: 1.3; letter-spacing: -.01em; }
   .efilter { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 40px; }
   .echip { border: 1px solid var(--ink); background: var(--white); border-radius: 999px; padding: 16px 24px; font-weight: 700; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; transition: background .2s, color .2s; }

@@ -54,7 +54,7 @@ const gallery = [
       <h2 class="display">Preview pages</h2>
       <p>Pages shown are mock-ups.<br />Final layouts by the book team.</p>
     </div>
-    <div class="spreads">
+    <div class="spreads" tabindex="0" role="region" aria-label="Preview pages">
       {spreads.map((s) => (
         <figure class="spread" style={`--r:${s.r};--x:${s.x};--y:${s.y}`}>
           <div class="spread__page">
@@ -103,10 +103,11 @@ const gallery = [
       <div class="preorder__photo"><div class="polaroid" style="--r:6deg"><img src="/img/book.jpg" alt="" /></div></div>
       <div class="preorder__copy">
         <h2 class="preorder__title">Reserve your copy</h2>
-        <div class="formats" role="radiogroup" aria-label="Format">
-          <button type="button" class="format" role="radio" aria-checked="true"><strong>Hardcover</strong><span>Price TBC</span></button>
-          <button type="button" class="format" role="radio" aria-checked="false"><strong>Book + tote bundle</strong><span>Price TBC</span></button>
-        </div>
+        <fieldset class="formats">
+          <legend class="visually-hidden">Format</legend>
+          <label class="format"><input type="radio" name="format" value="hardcover" checked /><strong>Hardcover</strong><span>Price TBC</span></label>
+          <label class="format"><input type="radio" name="format" value="bundle" /><strong>Book + tote bundle</strong><span>Price TBC</span></label>
+        </fieldset>
         <p>Pre-orders open with the book reveal (August to September 2027). Ships in time for 3 November.</p>
         <Cta href="mailto:hello@wp70.sg?subject=Book%20pre-order" label="Pre-order now" tone="sun" size="lg" split />
       </div>
@@ -114,12 +115,6 @@ const gallery = [
   </section>
 </Base>
 
-<script>
-  const formats = document.querySelectorAll<HTMLButtonElement>('.format');
-  formats.forEach((b) => b.addEventListener('click', () => {
-    formats.forEach((o) => o.setAttribute('aria-checked', String(o === b)));
-  }));
-</script>
 
 <style>
   .bhero { position: relative; height: calc(900 * var(--u)); min-height: 640px; overflow: hidden; }
@@ -184,11 +179,13 @@ const gallery = [
   .preorder__copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 32px; align-items: flex-start; }
   .preorder__title { font-weight: 700; font-size: calc(67 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
   .preorder__copy > p { max-width: 600px; font-size: max(15px, calc(15.6 * var(--u))); line-height: 1.45; }
-  .formats { display: flex; gap: 16px; flex-wrap: wrap; }
-  .format { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 24px 24px; border-radius: 20px; background: #292929; color: var(--white); border: 1px solid var(--white); text-transform: uppercase; transition: background .2s, color .2s; }
+  .formats { display: flex; gap: 16px; flex-wrap: wrap; border: 0; padding: 0; margin: 0; min-width: 0; }
+  .format { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 24px 24px; border-radius: 20px; background: #292929; color: var(--white); border: 1px solid var(--white); text-transform: uppercase; transition: background .2s, color .2s; position: relative; cursor: pointer; }
+  .format input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .format:has(input:focus-visible) { outline: 3px solid var(--white); outline-offset: 2px; }
   .format strong { font-size: 18px; letter-spacing: .02em; }
   .format span { font-family: var(--mono); font-size: 11px; letter-spacing: .03em; }
-  .format[aria-checked="true"] { background: var(--sun); color: var(--ink); border-color: var(--sun); }
+  .format:has(input:checked) { background: var(--sun); color: var(--ink); border-color: var(--sun); }
 
   @media (max-width: 1100px) and (min-width: 761px) {
     .spreads { height: auto; display: flex; flex-wrap: wrap; gap: 24px; }

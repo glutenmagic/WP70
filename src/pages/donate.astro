@@ -49,14 +49,14 @@ const faqs = [
         <p class="impact">S$50 a month helps keep one void deck exhibition running for a weekend. (Example, to confirm)</p>
 
         <div class="dcard__row">
-          <label class="field"><span>Full name (as in NRIC)</span><input class="input" name="name" required autocomplete="name" placeholder="Tan Mei Ling" /></label>
-          <label class="field"><span>Email</span><input class="input" type="email" name="email" required autocomplete="email" placeholder="you@email.com" /></label>
+          <label class="field"><span>Full name (as in NRIC, required)</span><input class="input" name="name" required autocomplete="name" placeholder="Tan Mei Ling" /></label>
+          <label class="field"><span>Email (required)</span><input class="input" type="email" name="email" required autocomplete="email" placeholder="you@email.com" /></label>
         </div>
 
         <label class="consent">
           <input type="checkbox" name="declaration" required class="visually-hidden" />
           <span class="consent__box"><img src="/img/check-white.svg" alt="" /></span>
-          <span>I confirm I am a Singapore citizen aged 21 or above, and this donation is my own money. (Declaration wording to be confirmed by the party.)</span>
+          <span>(Required) I confirm I am a Singapore citizen aged 21 or above, and this donation is my own money. (Declaration wording to be confirmed by the party.)</span>
         </label>
 
         <Cta type="submit" label="Donate S$50 monthly" size="lg" split class="dcard__submit" />
@@ -120,7 +120,7 @@ const faqs = [
   .freq label { flex: 1; cursor: pointer; }
   .freq span { display: block; text-align: center; padding: 16px; border-radius: 999px; font-weight: 700; font-size: 15px; letter-spacing: .02em; text-transform: uppercase; transition: background .2s, color .2s; }
   .freq input:checked + span { background: var(--ink); color: var(--white); }
-  .freq input:focus-visible + span, .amounts input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .freq input:focus-visible + span, .amounts input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--white); }
   .amounts { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
   .amounts legend { padding: 0; margin-bottom: 16px; font-weight: 700; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; }
   .amounts__row { display: flex; gap: 16px; }
@@ -138,7 +138,7 @@ const faqs = [
   .consent__box img { width: 14px; height: 14px; opacity: 0; }
   .consent input:checked + .consent__box { background: var(--blue); }
   .consent input:checked + .consent__box img { opacity: 1; }
-  .consent input:focus-visible + .consent__box { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .consent input:focus-visible + .consent__box { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--white); }
   .dcard__submit { align-self: flex-start; }
   .dcard__done { display: flex; flex-direction: column; gap: 16px; color: var(--ink); padding: 40px 0; }
   .dcard__done[hidden] { display: none; }

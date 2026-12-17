@@ -19,7 +19,7 @@ const menuLinks = [...navLinks, { href: '/volunteer', label: 'Volunteer' }];
     </div>
   </div>
 
-  <div class="menu" id="mobile-menu" hidden>
+  <div class="menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
     <div class="menu__bar">
       <a href="/" class="menu__word">WP70</a>
       <div class="nav__actions">
@@ -32,7 +32,7 @@ const menuLinks = [...navLinks, { href: '/volunteer', label: 'Volunteer' }];
     <ul class="menu__links">
       {menuLinks.map((l, i) => (
         <li>
-          <a href={l.href} class:list={{ 'is-current': path === l.href }}>
+          <a href={l.href} class:list={{ 'is-current': path === l.href }} aria-current={path === l.href ? 'page' : undefined}>
             <span>{l.label}</span><span class="menu__num">{String(i + 1).padStart(2, '0')}</span>
           </a>
         </li>
@@ -51,6 +51,8 @@ const menuLinks = [...navLinks, { href: '/volunteer', label: 'Volunteer' }];
     menu.hidden = !open;
     openBtn.setAttribute('aria-expanded', String(open));
     document.documentElement.style.overflow = open ? 'hidden' : '';
+    // Treat the menu as a modal: everything behind it is inert while it is open.
+    document.querySelectorAll<HTMLElement>('main, footer, .skip-link, .nav__bar').forEach((el) => { el.inert = open; });
     (open ? closeBtn : openBtn).focus();
   };
   openBtn.addEventListener('click', () => setOpen(true));
@@ -101,7 +103,7 @@ const menuLinks = [...navLinks, { href: '/volunteer', label: 'Volunteer' }];
     .nav__menu-btn { display: inline-flex; }
   }
 
-  .menu { position: fixed; inset: 0; background: var(--ink); color: var(--white); overflow: hidden auto; z-index: 100; }
+  .menu { pointer-events: auto; position: fixed; inset: 0; background: var(--ink); color: var(--white); overflow: hidden auto; z-index: 100; }
   .menu[hidden] { display: none; }
   .menu__word { font-weight: 700; font-size: 20px; letter-spacing: -.01em; }
   .menu__bar { display: flex; align-items: center; justify-content: space-between; padding: 16px; }
