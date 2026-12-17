@@ -165,3 +165,17 @@ textarea.input { height: auto; min-height: 180px; border-radius: 24px; padding: 
 /* Inline text links inside copy */
 main p a:not([class]) { text-decoration: underline; text-underline-offset: 3px; transition: color .2s ease; }
 main p a:not([class]):hover { color: var(--blue); text-decoration-thickness: 2px; }
+
+/* ---------- Printed-map texture (all maps) ---------- */
+.map-coast path, .map-coast use { fill: none; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.map-coast__ring2 { stroke: rgba(255, 255, 255, .22); stroke-width: 28; }
+.map-coast__ring1 { stroke: rgba(255, 255, 255, .4); stroke-width: 12; }
+.map-coast__line { stroke: #3a40b0; stroke-width: 3; }
+[data-ward] { shape-rendering: geometricPrecision; stroke-linejoin: round; }
+.map-grain {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+.map-water { fill: #b4c6fd; stroke: #8fa6f0; stroke-width: .6; vector-effect: non-scaling-stroke; pointer-events: none; }
+#sg-land { vector-effect: non-scaling-stroke; }

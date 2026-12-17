@@ -52,6 +52,7 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
   <div class="mmap__stage-wrap" class:list={[variant === 'full' && 'wrap']}>
     <div class="mmap__stage" data-stage>
       <div class="mmap__svg" data-svg set:html={mapSvg} />
+      <div class="map-grain" aria-hidden="true"></div>
       <div class="mmap__pins" data-pins>
         {data.map((m) => (
           <button class="pin" data-pin={m.id} aria-label={`${m.title}, ${m.year}, ${m.place}`}>
