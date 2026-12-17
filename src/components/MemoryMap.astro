@@ -332,15 +332,15 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
   .mmap--full .pin.is-selected { width: 96px; height: 96px; }
 
   .chip {
-    display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px; border: 0; background: var(--white);
+    display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px; border-radius: 999px; border: 0; background: var(--white);
     font-weight: 700; font-size: 12px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; color: var(--ink);
     transition: background .2s, color .2s;
   }
   .chip[aria-pressed="true"] { background: var(--ink); color: var(--white); }
   .chip:hover:not([aria-pressed="true"]) { background: var(--paper-deep); }
-  .chip--outline { border: 1px solid var(--ink); padding: 12px 20px; font-size: 13px; }
+  .chip--outline { border: 1px solid var(--ink); padding: 16px 24px; font-size: 13px; }
   .chip--select { position: relative; padding: 0; }
-  .chip--select select { appearance: none; border: 0; background: transparent; font: inherit; text-transform: uppercase; letter-spacing: inherit; padding: 12px 48px 12px 24px; cursor: pointer; border-radius: 999px; }
+  .chip--select select { appearance: none; border: 0; background: transparent; font: inherit; text-transform: uppercase; letter-spacing: inherit; padding: 16px 48px 16px 24px; cursor: pointer; border-radius: 999px; }
   .chip--select img { position: absolute; right: 18px; width: 18px; height: 18px; pointer-events: none; }
 
   /* ---- teaser (Home) ---- */
@@ -358,7 +358,7 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
   .arrow-btn { width: 40px; height: 40px; border-radius: 999px; background: var(--ink); display: inline-flex; align-items: center; justify-content: center; flex: none; }
   .arrow-btn img { width: 16px; height: 16px; transition: transform .2s; }
   .arrow-btn:hover img { transform: translate(2px, -2px); }
-  .mmap__hint { position: absolute; left: 32px; bottom: 32px; background: var(--white); border-radius: 999px; padding: 12px 20px; font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: .03em; text-transform: uppercase; }
+  .mmap__hint { position: absolute; left: 32px; bottom: 32px; background: var(--white); border-radius: 999px; padding: 16px 24px; font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: .03em; text-transform: uppercase; }
   .is-swap { animation: swap .35s ease; }
   @keyframes swap { from { opacity: .3; } to { opacity: 1; } }
 
@@ -366,7 +366,7 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
   .mmap__filterbar { display: flex; gap: 10px; flex-wrap: wrap; padding-bottom: 24px; }
   .mmap__topbar { display: none; }
   .mmap__mchips { display: none; }
-  .mmap__ward-chip { position: absolute; left: calc(300 * var(--u)); top: 40px; background: var(--ink); color: var(--white); border-radius: 999px; padding: 12px 20px; font-weight: 700; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
+  .mmap__ward-chip { position: absolute; left: calc(300 * var(--u)); top: 40px; background: var(--ink); color: var(--white); border-radius: 999px; padding: 16px 24px; font-weight: 700; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
   .mmap__topbar .mmap__ward-chip { position: static; }
   .panel {
     position: absolute; right: 28px; top: 28px; width: 440px; max-height: calc(100% - 56px); overflow: auto;
@@ -390,7 +390,7 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
   .mmap:not(.is-zoomed) .panel__back { visibility: hidden; }
   .mmap__scrubber { position: absolute; left: 28px; bottom: 28px; display: flex; gap: 24px; background: var(--white); border-radius: 999px; padding: 16px 24px; font-weight: 700; font-size: 13px; letter-spacing: .02em; color: var(--stone); }
   .mmap__scrubber .is-on { color: var(--blue); }
-  .mmap__empty { position: absolute; left: 50%; top: 50%; transform: translate(-80%, -50%); background: var(--white); border-radius: 20px; padding: 16px 20px; font-size: 14px; max-width: 320px; }
+  .mmap__empty { position: absolute; left: 50%; top: 50%; transform: translate(-80%, -50%); background: var(--white); border-radius: 20px; padding: 16px 24px; font-size: 14px; max-width: 320px; }
   .mmap__empty a { color: var(--blue); font-weight: 700; }
 
   @media (max-width: 1100px) and (min-width: 761px) {
@@ -415,12 +415,12 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
     .mmap__topbar { display: flex; position: absolute; left: 0; right: 0; top: 0; padding: 16px; justify-content: space-between; align-items: center; z-index: 3; }
     .mmap__topbar .icon-btn { width: 44px; height: 44px; }
     .mmap__topbar .icon-btn img { width: 18px; height: 18px; }
-    .mmap__topbar .mmap__ward-chip { font-size: 12px; padding: 12px 16px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+    .mmap__topbar .mmap__ward-chip { font-size: 12px; padding: 16px 16px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
     .mmap__mchips { display: flex; position: absolute; left: 16px; right: 0; top: 76px; gap: 6px; overflow-x: auto; scrollbar-width: none; z-index: 3; padding-right: 16px; }
     .mmap__mchips .chip { padding: 8px 16px; font-size: 11px; }
     .mmap__ward-chip:not(.mmap__topbar *) { display: none; }
     .mmap__scrubber { display: none; }
-    .panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 60%; border-radius: 28px 28px 0 0; padding: 12px 20px 28px; gap: 14px; }
+    .panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 60%; border-radius: 28px 28px 0 0; padding: 16px 24px 32px; gap: 14px; }
     .panel__grab { display: block; width: 44px; height: 5px; border-radius: 9px; background: var(--ink); margin: 0 auto; flex: none; }
     .panel__ward { font-size: 26px; letter-spacing: -.03em; }
     .panel__count-m { display: block; }

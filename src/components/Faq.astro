@@ -15,7 +15,7 @@ const { title, items } = Astro.props;
   </div>
 </section>
 <style>
-  .faq { display: flex; gap: 40px; padding-top: calc(100 * var(--u)); padding-bottom: 80px; }
+  .faq { display: flex; gap: 40px; padding-top: calc(104 * var(--u)); padding-bottom: 80px; }
   .faq__title { width: calc(330 * var(--u)); flex: none; font-weight: 700; font-size: calc(50 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
   .faq__list { flex: 1; border-top: 1px solid var(--ink); }
   .faq__item { border-bottom: 1px solid var(--ink); padding: 24px 0; }
@@ -30,9 +30,9 @@ const { title, items } = Astro.props;
   .faq__item summary:hover .faq__btn { filter: brightness(.95); }
   .faq__item p { margin-top: 12px; max-width: 700px; font-size: 15.6px; line-height: 1.45; letter-spacing: -.01em; }
   @media (max-width: 760px) {
-    .faq { flex-direction: column; gap: 20px; padding-top: 56px; padding-bottom: 20px; }
+    .faq { flex-direction: column; gap: 20px; padding-top: 56px; padding-bottom: 24px; }
     .faq__title { width: auto; font-size: 30px; }
-    .faq__item { padding: 20px 0; }
+    .faq__item { padding: 24px 0; }
     .faq__item summary { font-size: 16px; }
     .faq__btn { width: 36px; height: 36px; }
     .faq__btn img { width: 15px; height: 15px; }

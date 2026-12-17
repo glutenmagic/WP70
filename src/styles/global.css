@@ -76,7 +76,7 @@ button { cursor: pointer; }
 
 /* ---------- Tags ---------- */
 .tag {
-  display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px;
+  display: inline-flex; align-items: center; padding: 4px 16px; border-radius: 999px;
   font-family: var(--mono); font-weight: 500; font-size: 11px; letter-spacing: .03em; text-transform: uppercase;
   background: var(--paper-deep); color: var(--ink); white-space: nowrap;
 }
@@ -122,7 +122,7 @@ button { cursor: pointer; }
 
 /* ---------- Tilted photo (polaroid) ---------- */
 .polaroid {
-  position: absolute; background: var(--white); border-radius: 8px; padding: 12px;
+  position: absolute; background: var(--white); border-radius: 8px; padding: 16px;
   box-shadow: 0 12px 30px rgba(26, 13, 0, .14);
   transform: rotate(var(--r, 0deg));
 }
@@ -140,7 +140,7 @@ button { cursor: pointer; }
   background: var(--white); font-size: 14.7px; outline: none;
 }
 .input::placeholder { color: var(--stone); }
-textarea.input { height: auto; min-height: 180px; border-radius: 24px; padding: 20px 24px; resize: vertical; line-height: 1.5; }
+textarea.input { height: auto; min-height: 180px; border-radius: 24px; padding: 24px 24px; resize: vertical; line-height: 1.5; }
 .input:focus { box-shadow: 0 0 0 3px var(--blue-soft); }
 
 /* Reveal-on-scroll */
