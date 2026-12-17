@@ -1,5 +1,5 @@
 ---
-// Pill CTA with arrow. Desktop: arrow inside the pill. Mobile: separate round arrow button.
+// Pill CTA with the arrow inside the pill. `split` is kept for older call sites and no longer changes the layout.
 interface Props { href?: string; label: string; tone?: 'blue' | 'sun' | 'ink' | 'white'; size?: 'sm' | 'md' | 'lg' | 'xl'; split?: boolean; type?: 'button' | 'submit'; class?: string; noArrow?: boolean }
 const { href, label, tone = 'blue', size, split = false, type, class: cls = '', noArrow = false } = Astro.props;
 const icon = tone === 'sun' || tone === 'white' ? '/img/arrow-ne-ink.svg' : '/img/arrow-ne-white.svg';
@@ -8,11 +8,9 @@ const classes = ['cta', `cta--${tone}`, size && `cta--${size}`, split && 'cta--s
 {href ? (
   <a href={href} class={classes}>
     <span class="cta__pill">{label}{!noArrow && <img class="cta__icon" src={icon} alt="" />}</span>
-    {!noArrow && <span class="cta__arrow" aria-hidden="true"><img class="cta__icon" src={icon} alt="" /></span>}
   </a>
 ) : (
   <button type={type ?? 'button'} class={classes} style="background:none;border:0;padding:0">
     <span class="cta__pill">{label}{!noArrow && <img class="cta__icon" src={icon} alt="" />}</span>
-    {!noArrow && <span class="cta__arrow" aria-hidden="true"><img class="cta__icon" src={icon} alt="" /></span>}
   </button>
 )}
