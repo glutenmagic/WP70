@@ -180,11 +180,13 @@ const gallery = [
   .preorder__title { font-weight: 700; font-size: calc(67 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
   .preorder__copy > p { max-width: 600px; font-size: max(15px, calc(15.6 * var(--u))); line-height: 1.45; }
   .formats { display: flex; gap: 16px; flex-wrap: wrap; border: 0; padding: 0; margin: 0; min-width: 0; }
-  .format { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 24px 24px; border-radius: 20px; background: #292929; color: var(--white); border: 1px solid var(--white); text-transform: uppercase; transition: background .2s, color .2s; position: relative; cursor: pointer; }
+  .format { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 24px 24px; border-radius: 20px; background: #292929; color: var(--white); border: 1px solid var(--white); text-transform: uppercase; transition: background .2s, color .2s, transform .2s; position: relative; cursor: pointer; }
   .format input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
   .format:has(input:focus-visible) { outline: 3px solid var(--white); outline-offset: 2px; }
   .format strong { font-size: 18px; letter-spacing: .02em; }
   .format span { font-family: var(--mono); font-size: 11px; letter-spacing: .03em; }
+  .format:hover { transform: translateY(-2px); }
+  .format:not(:has(input:checked)):hover { background: #333; }
   .format:has(input:checked) { background: var(--sun); color: var(--ink); border-color: var(--sun); }
 
   @media (max-width: 1100px) and (min-width: 761px) {

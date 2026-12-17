@@ -125,6 +125,7 @@ const faqs = [
   .echip { border: 1px solid var(--ink); background: var(--white); border-radius: 999px; padding: 16px 24px; font-weight: 700; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; transition: background .2s, color .2s; }
   .echip[aria-pressed="true"] { background: var(--ink); color: var(--white); }
   .echip:hover:not([aria-pressed="true"]) { background: var(--paper-deep); }
+  .echip[aria-pressed="true"]:hover { background: #333; }
   [data-group][hidden] { display: none !important; }
 
   .featured__block { position: relative; background: var(--sun); border-radius: 32px; height: calc(620 * var(--u)); min-height: 500px; overflow: hidden; }

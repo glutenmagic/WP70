@@ -45,6 +45,9 @@ const tone = (y: number) => (y % 3 === 0 ? 'tag--sun' : y % 3 === 1 ? 'tag--blue
   .latest__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 24px; }
   .lcard { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 40px; }
   .lcard__photo { display: block; aspect-ratio: 440 / 316.8; }
+  .lcard__photo { transition: box-shadow .3s ease, transform .3s ease; }
+  .lcard:hover .lcard__photo { box-shadow: 0 16px 40px rgba(17, 17, 17, .16); transform: translateY(-4px); }
+  .lcard h3 a:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
   .lcard__photo img { transition: transform .5s; }
   .lcard__photo:hover img { transform: scale(1.03); }
   .lcard h3 { font-weight: 700; font-size: calc(31 * var(--u)); line-height: .9; letter-spacing: -.01em; text-transform: uppercase; }

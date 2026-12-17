@@ -84,6 +84,13 @@ const menuLinks = [...navLinks, { href: '/volunteer', label: 'Volunteer' }];
     transition: background-size .25s ease;
   }
   .nav__links a:hover, .nav__volunteer:hover, .nav__links a[aria-current], .nav__volunteer[aria-current] { background-size: 100% 2px; }
+  .nav__links a:hover, .nav__volunteer:hover { color: var(--blue); }
+  .nav__links a, .nav__volunteer { transition: background-size .25s ease, color .2s ease; }
+  .nav__logo img { transition: transform .25s ease; }
+  .nav__logo:hover img { transform: rotate(-8deg) scale(1.06); }
+  .nav__menu-btn { transition: background .2s ease; }
+  .nav__menu-btn:hover { background: #333; }
+  .nav__menu-btn--white:hover { background: var(--paper-deep); }
   .nav__actions { display: flex; align-items: center; gap: 16px; }
   .nav__menu-btn { display: none; width: 40px; height: 40px; border-radius: 999px; border: 0; background: var(--ink); align-items: center; justify-content: center; }
   .nav__menu-btn img { width: 17px; height: 17px; }

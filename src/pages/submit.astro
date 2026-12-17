@@ -214,6 +214,7 @@ const steps = [
   .consent__box { width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--blue); display: inline-flex; align-items: center; justify-content: center; flex: none; background: var(--white); }
   .consent__box img { width: 14px; height: 14px; opacity: 0; }
   .consent input:checked + .consent__box { background: var(--blue); }
+  .consent:hover .consent__box { box-shadow: 0 0 0 4px rgba(82, 88, 214, .25); }
   .consent input:checked + .consent__box img { opacity: 1; }
   .consent input:focus-visible + .consent__box { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--white); }
   .sform__error { color: var(--red); font-weight: 600; font-size: 14px; }

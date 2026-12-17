@@ -263,6 +263,8 @@ const events = [
   .ways__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 72px 24px; }
   .wcard { display: flex; flex-direction: column; gap: 24px; }
   .wcard__photo { display: block; aspect-ratio: 668 / 500; }
+  .wcard__photo { transition: box-shadow .3s ease, transform .3s ease; }
+  .wcard:hover .wcard__photo { box-shadow: 0 16px 40px rgba(17, 17, 17, .16); transform: translateY(-4px); }
   .wcard__photo img { transition: transform .5s ease; }
   .wcard__photo:hover img { transform: scale(1.03); }
   .wcard__body { display: flex; gap: 24px; }

@@ -98,11 +98,10 @@ main:focus { outline: none; box-shadow: none; }
 .cta__pill {
   display: inline-flex; align-items: center; justify-content: center;
   height: var(--cta-h); border-radius: 999px; background: var(--cta-bg); color: var(--cta-fg);
-  transition: transform .2s ease, filter .2s ease;
+  transition: transform .2s ease, background .2s ease;
 }
 .cta__pill { gap: 8px; padding: 0 32px; font-weight: 700; font-size: var(--cta-fs); letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; border: 0; }
 .cta__icon { width: calc(var(--cta-h) * .39); height: calc(var(--cta-h) * .39); flex: none; transition: transform .2s ease; }
-.cta:hover .cta__pill { filter: brightness(1.08); }
 .cta:hover .cta__icon { transform: translate(2px, -2px); }
 .cta--sun { --cta-bg: var(--sun); --cta-fg: var(--ink); }
 .cta--ink { --cta-bg: var(--ink); --cta-fg: var(--white); }
@@ -120,7 +119,7 @@ main:focus { outline: none; box-shadow: none; }
   display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 999px;
   background: var(--ink); color: var(--white); width: 96px; height: 52px; transition: filter .2s, opacity .2s;
 }
-.round-btn:hover { filter: brightness(1.3); }
+.round-btn:hover:not(:disabled) { background: var(--blue); }
 .round-btn:disabled { opacity: .35; cursor: default; }
 .round-btn img { width: 21px; height: 21px; }
 @media (max-width: 760px) { .round-btn { width: 64px; height: 40px; } .round-btn img { width: 17px; height: 17px; } }
@@ -156,3 +155,13 @@ textarea.input { height: auto; min-height: 180px; border-radius: 24px; padding: 
   [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
   [data-reveal].is-in, [data-reveal]:focus-within { opacity: 1; transform: none; }
 }
+
+/* ---------- Hover states (values match the Figma hover variants) ---------- */
+.cta--blue:hover .cta__pill, .cta:not(.cta--sun, .cta--ink, .cta--white):hover .cta__pill { --cta-bg: #6268e0; }
+.cta--sun:hover .cta__pill { --cta-bg: #ffc870; }
+.cta--ink:hover .cta__pill { --cta-bg: #333; }
+.cta--white:hover .cta__pill { --cta-bg: var(--paper-deep); }
+.input:hover:not(:focus) { box-shadow: inset 0 0 0 1px var(--ink); }
+/* Inline text links inside copy */
+main p a:not([class]) { text-decoration: underline; text-underline-offset: 3px; transition: color .2s ease; }
+main p a:not([class]):hover { color: var(--blue); text-decoration-thickness: 2px; }

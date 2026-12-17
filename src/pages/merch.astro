@@ -128,6 +128,7 @@ const info = [
   .echip { border: 1px solid var(--ink); background: var(--white); border-radius: 999px; padding: 16px 24px; font-weight: 700; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; transition: background .2s, color .2s; }
   .echip[aria-pressed="true"] { background: var(--ink); color: var(--white); }
   .echip:hover:not([aria-pressed="true"]) { background: var(--paper-deep); }
+  .echip[aria-pressed="true"]:hover { background: #333; }
   [hidden] { display: none !important; }
 
   .bundle { padding-top: 8px; padding-bottom: 40px; }
@@ -146,8 +147,8 @@ const info = [
   .products__head .mono { font-size: 12px; }
   .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 48px 24px; }
   .product { display: flex; flex-direction: column; gap: 16px; }
-  .product__img { position: relative; aspect-ratio: 325 / 373.75; border-radius: 20px; padding: 24px; transition: transform .25s; }
-  .product:hover .product__img { transform: rotate(-1.5deg); }
+  .product__img { position: relative; aspect-ratio: 325 / 373.75; border-radius: 20px; padding: 24px; transition: transform .25s, box-shadow .25s; }
+  .product:hover .product__img { transform: rotate(-1.5deg); box-shadow: 0 16px 40px rgba(17, 17, 17, .16); }
   .product__img .photo { width: 100%; height: 100%; border-radius: 12px; }
   .product__tag { position: absolute; left: 30px; top: 30px; }
   .product__add { position: absolute; right: 20px; bottom: 20px; width: 44px; height: 44px; background: var(--white); border: 0; }
