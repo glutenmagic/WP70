@@ -9,7 +9,7 @@ import { memories, decades, decadeOf, memoryPoint, wardLabel, titleCase, wardOrd
 interface Props { variant?: 'teaser' | 'full'; initialWard?: string }
 const { variant = 'teaser', initialWard } = Astro.props;
 const data = memories.map((m) => ({ ...m, decade: decadeOf(m.year), point: memoryPoint(m) }));
-const wardsWithMemories = [...new Set(memories.map((m) => m.ward))].sort();
+const allWards = [...wardOrder].sort();
 const events = [...new Set(memories.map((m) => m.event))].sort();
 const themes = [...new Set(memories.map((m) => m.theme))].sort();
 const first = data.find((m) => m.ward === initialWard) ?? data[0];
@@ -26,7 +26,7 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
         <span class="visually-hidden">Ward</span>
         <select data-filter="ward">
           <option value="">Ward: All</option>
-          {wardsWithMemories.map((w) => <option value={w} selected={w === initialWard}>Ward: {titleCase(w)}</option>)}
+          {allWards.map((w) => <option value={w} selected={w === initialWard}>Ward: {titleCase(w)}</option>)}
         </select>
         <img src="/img/arrow-s-ink.svg" alt="" width="18" height="18" />
       </label>
@@ -150,6 +150,7 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
       p.setAttribute('tabindex', '-1');
     });
 
+    let focusWard: string | null = null; // teaser only: the ward last clicked
     const state = { decade: 'all', ward: cfg.initialWard as string | null, event: '', theme: '', current: '' };
     const params = new URLSearchParams(location.search);
     if (isFull && params.get('m')) { const m = all.find((x) => x.id === params.get('m')); if (m) { state.ward = m.ward; state.current = m.id; } }
@@ -242,7 +243,9 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
       const counts = new Map<string, number>();
       visible().forEach((m) => counts.set(m.ward, (counts.get(m.ward) ?? 0) + 1));
       wardPaths.forEach((p, w) => {
-        p.classList.toggle('is-active', w === state.ward);
+        const on = w === (isFull ? state.ward : focusWard);
+        p.classList.toggle('is-active', on);
+        if (on) p.parentNode!.appendChild(p); // draw its outline above its neighbours
         p.classList.toggle('has-memories', counts.has(w));
       });
       root.querySelectorAll<HTMLElement>('[data-decade]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.decade === state.decade)));
@@ -270,7 +273,7 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
       if (isFull) state.ward = m.ward; state.current = id; render(wardChanged);
     }));
     wardPaths.forEach((p, w) => p.addEventListener('click', () => {
-      if (!isFull) { const m = visible().find((x) => x.ward === w); if (m) { state.current = m.id; render(false); } return; }
+      if (!isFull) { focusWard = w; const m = visible().find((x) => x.ward === w); if (m) state.current = m.id; render(false); return; }
       state.ward = w; state.current = ''; render();
     }));
     root.querySelectorAll('[data-reset]').forEach((b) => b.addEventListener('click', () => { state.ward = null; state.current = ''; render(); }));
@@ -296,6 +299,10 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
   .mmap__svg :global([data-ward].is-wp:hover) { fill: #6a70e6; }
   .mmap--full .mmap__svg :global([data-ward].is-wp) { fill: var(--paper-deep); }
   .mmap--full .mmap__svg :global([data-ward].is-wp:hover) { fill: #fde0c8; }
+  .mmap__svg :global([data-ward]) { outline: none; transition: fill .25s ease, stroke .2s ease, stroke-width .2s ease; }
+  .mmap__svg :global([data-ward]:hover) { stroke: var(--ink); stroke-width: 1.5; }
+  .mmap__svg :global([data-ward].is-active) { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+  .mmap--teaser .mmap__svg :global([data-ward].is-active:not(.is-wp)) { fill: #fde0c8; }
   .mmap--full .mmap__svg :global([data-ward].is-active) { fill: var(--blue); }
 
   .mmap__pins { position: absolute; inset: 0; pointer-events: none; }
