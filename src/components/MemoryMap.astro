@@ -150,6 +150,18 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
       p.setAttribute('tabindex', '-1');
     });
 
+
+    // Hover outline: a copy of the hovered ward drawn on top, so neighbours never cover its edge.
+    const firstWard = svg.querySelector<SVGPathElement>('[data-ward]');
+    if (firstWard) {
+      const hover = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      hover.setAttribute('class', 'ward-hover'); hover.setAttribute('aria-hidden', 'true');
+      firstWard.parentNode!.appendChild(hover);
+      svg.querySelectorAll<SVGPathElement>('[data-ward]').forEach((p) => {
+        p.addEventListener('pointerenter', () => { hover.setAttribute('d', p.getAttribute('d')!); hover.parentNode!.appendChild(hover); hover.classList.add('is-on'); });
+        p.addEventListener('pointerleave', () => hover.classList.remove('is-on'));
+      });
+    }
     let focusWard: string | null = null; // teaser only: the ward last clicked
     const state = { decade: 'all', ward: cfg.initialWard as string | null, event: '', theme: '', current: '' };
     const params = new URLSearchParams(location.search);
@@ -245,7 +257,7 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
       wardPaths.forEach((p, w) => {
         const on = w === (isFull ? state.ward : focusWard);
         p.classList.toggle('is-active', on);
-        if (on) p.parentNode!.appendChild(p); // draw its outline above its neighbours
+        if (on) { p.parentNode!.appendChild(p); const h = p.parentNode!.querySelector('.ward-hover'); if (h) p.parentNode!.appendChild(h); } // keep its outline above its neighbours
         p.classList.toggle('has-memories', counts.has(w));
       });
       root.querySelectorAll<HTMLElement>('[data-decade]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.decade === state.decade)));
@@ -300,7 +312,8 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
   .mmap--full .mmap__svg :global([data-ward].is-wp) { fill: var(--paper-deep); }
   .mmap--full .mmap__svg :global([data-ward].is-wp:hover) { fill: #fde0c8; }
   .mmap__svg :global([data-ward]) { outline: none; transition: fill .25s ease, stroke .2s ease, stroke-width .2s ease; }
-  .mmap__svg :global([data-ward]:hover) { stroke: var(--ink); stroke-width: 1.5; }
+  .mmap__svg :global(.ward-hover) { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; opacity: 0; transition: opacity .15s ease; }
+  .mmap__svg :global(.ward-hover.is-on) { opacity: 1; }
   .mmap__svg :global([data-ward].is-active) { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
   .mmap--teaser .mmap__svg :global([data-ward].is-active:not(.is-wp)) { fill: #fde0c8; }
   .mmap--full .mmap__svg :global([data-ward].is-active) { fill: var(--blue); }

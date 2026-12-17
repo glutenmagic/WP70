@@ -101,13 +101,26 @@ const steps = [
   const label = picker.querySelector<HTMLElement>('[data-pin-label]')!;
   const input = form.querySelector<HTMLInputElement>('[data-ward-input]')!;
   const title = (w: string) => w.toLowerCase().replace(/(^|[\s-])\w/g, (m) => m.toUpperCase());
+
+  // Hover outline: a copy of the hovered ward drawn on top, so neighbours never cover its edge.
+  const firstWard = svg.querySelector<SVGPathElement>('[data-ward]');
+  if (firstWard) {
+    const hover = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    hover.setAttribute('class', 'ward-hover'); hover.setAttribute('aria-hidden', 'true');
+    firstWard.parentNode!.appendChild(hover);
+    svg.querySelectorAll<SVGPathElement>('[data-ward]').forEach((p) => {
+    p.addEventListener('pointerenter', () => { hover.setAttribute('d', p.getAttribute('d')!); hover.parentNode!.appendChild(hover); hover.classList.add('is-on'); });
+    p.addEventListener('pointerleave', () => hover.classList.remove('is-on'));
+    });
+  }
   picker.addEventListener('click', (e) => {
     const target = (e.target as Element).closest('[data-ward]') as SVGPathElement | null;
     if (!target) return;
     const r = picker.getBoundingClientRect();
     svg.querySelectorAll('.is-active').forEach((p) => p.classList.remove('is-active'));
     target.classList.add('is-active');
-    target.parentNode!.appendChild(target); // draw its outline above its neighbours
+    target.parentNode!.appendChild(target); // keep its outline above its neighbours
+    const h = target.parentNode!.querySelector('.ward-hover'); if (h) target.parentNode!.appendChild(h);
     pin.hidden = false;
     pin.style.left = `${e.clientX - r.left}px`; pin.style.top = `${e.clientY - r.top}px`;
     label.textContent = title(target.dataset.ward!);
@@ -161,7 +174,8 @@ const steps = [
   .picker__map :global([data-ward]) { fill: var(--paper-deep); stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; transition: fill .2s; }
   .picker__map :global([data-ward]:hover) { fill: #fde0c8; }
   .picker__map :global([data-ward]) { outline: none; }
-  .picker__map :global([data-ward]:hover) { stroke: var(--ink); stroke-width: 1.5; }
+  .picker__map :global(.ward-hover) { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; opacity: 0; transition: opacity .15s ease; }
+  .picker__map :global(.ward-hover.is-on) { opacity: 1; }
   .picker__map :global([data-ward].is-active) { fill: var(--blue); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
   .picker__pin { position: absolute; transform: translate(-50%, calc(-100% + 9px)); display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: none; }
   .picker__label { background: var(--ink); color: var(--white); border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 12px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
