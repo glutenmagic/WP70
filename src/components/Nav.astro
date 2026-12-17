@@ -5,7 +5,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const menuLinks = [...navLinks, { href: '/volunteer', label: 'Volunteer' }];
 ---
 <header class="nav">
-  <div class="nav__bar page wrap">
+  <div class="nav__bar">
     <a href="/" class="nav__logo" aria-label="WP70 home"><img src="/img/logo.svg" alt="WP70" width="48" height="48" /><span class="nav__word">WP70</span></a>
     <nav class="nav__links" aria-label="Main">
       {navLinks.map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>)}
@@ -57,12 +57,24 @@ const menuLinks = [...navLinks, { href: '/volunteer', label: 'Volunteer' }];
   closeBtn.addEventListener('click', () => setOpen(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) setOpen(false); });
   menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  const nav = document.querySelector<HTMLElement>('.nav')!;
+  const onScroll = () => nav.classList.toggle('is-scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
 </script>
 
 <style>
-  .nav { position: relative; z-index: 50; }
-  .nav__bar { display: flex; align-items: center; justify-content: space-between; height: 96px; }
-  .nav__logo img { width: 48px; height: 48px; }
+  /* Floating pill nav: sticks to the top with an inset, over the content. */
+  .nav { position: sticky; top: 0; z-index: 50; padding: 16px var(--gutter) 0; max-width: 1440px; margin: 0 auto; pointer-events: none; }
+  .nav__bar {
+    pointer-events: auto; display: flex; align-items: center; justify-content: space-between; height: 72px;
+    padding: 0 8px 0 24px; border-radius: 999px;
+    background: rgba(255, 255, 255, .82); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 8px 24px rgba(26, 13, 0, .08), 0 0 0 1px rgba(17, 17, 17, .06);
+    transition: box-shadow .3s ease, background .3s ease;
+  }
+  .nav.is-scrolled .nav__bar { background: rgba(255, 255, 255, .92); box-shadow: 0 16px 40px rgba(26, 13, 0, .16), 0 0 0 1px rgba(17, 17, 17, .06); }
+  .nav__logo { display: flex; align-items: center; }
+  .nav__logo img { width: 40px; height: 40px; }
   .nav__word { display: none; font-weight: 700; font-size: 20px; letter-spacing: -.01em; }
   .nav__links { display: flex; gap: calc(40 * var(--u)); }
   .nav__links a, .nav__volunteer {
@@ -80,7 +92,8 @@ const menuLinks = [...navLinks, { href: '/volunteer', label: 'Volunteer' }];
     .nav__links a, .nav__volunteer { font-size: 12px; }
   }
   @media (max-width: 760px) {
-    .nav__bar { height: 72px; }
+    .nav { padding-top: 8px; }
+    .nav__bar { height: 56px; padding: 0 8px 0 20px; }
     .nav__logo img { display: none; }
     .nav__word { display: block; }
     .nav__links, .nav__volunteer { display: none; }
