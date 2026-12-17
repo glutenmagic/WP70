@@ -1,0 +1,239 @@
+---
+import Base from '../layouts/Base.astro';
+import Cta from '../components/Cta.astro';
+const facts = [
+  { n: '7', l: 'Decades' },
+  { n: '70+', l: 'Contributors (target)' },
+  { n: '300+', l: 'Photos (target)' },
+  { n: '1', l: 'Hardcover edition' },
+];
+const spreads = [
+  { title: 'Kampung to HDB', a: 'album', b: 'corridor', r: '4deg', x: -27, y: 40 },
+  { title: 'Rally nights', a: 'crowd', b: 'kopi', r: '-2deg', x: 440, y: -8 },
+  { title: 'The tools', a: 'chairs', b: 'letterbox', r: '-6deg', x: 880, y: -4 },
+];
+const contributors = [
+  { role: 'Editor', note: 'To be announced', photo: 'book', bg: 'var(--sun)' },
+  { role: 'Writer', note: 'To be announced', photo: 'album', bg: 'var(--blue-soft)' },
+  { role: 'Photographer', note: 'To be announced', photo: 'crowd', bg: 'var(--paper-deep)' },
+  { role: 'You', note: 'Through Our Eyes contributors', photo: 'leaflet', bg: 'var(--sun)', href: '/submit' },
+];
+const gallery = [
+  [{ p: 'voiddeck', h: 300 }, { p: 'corridor', h: 460 }],
+  [{ p: 'album', h: 420 }, { p: 'crowd', h: 340 }],
+  [{ p: 'kopi', h: 260 }, { p: 'letterbox', h: 500 }],
+];
+---
+<Base title="The book" description="Seventy years of photos, letters, rally flyers and the people behind them, in one hardcover book.">
+  <section class="bhero wrap">
+    <h1 class="bhero__title">The book</h1>
+    <img class="bhero__squiggle" src="/img/squiggle-book.svg" alt="" width="1400" height="560" />
+    <div class="bhero__copy">
+      <p>Seventy years of photos, letters, rally flyers and the people behind them, gathered in one hardcover book. Many pages come from you, through the <a href="/through-our-eyes">Through Our Eyes</a> archive.</p>
+      <div class="bhero__actions">
+        <Cta href="#preorder" label="Pre-order" size="lg" split />
+        <span class="mono">Price and format to be confirmed</span>
+      </div>
+    </div>
+    <div class="polaroid bhero__photo" style="--r:4deg"><img src="/img/book.jpg" alt="A blue hardcover book on a wooden table beside a cup of kopi" /></div>
+    <div class="bhero__sticker"><strong>Pre-order</strong><span>Out Nov 2027</span></div>
+  </section>
+
+  <section class="babout wrap" data-reveal>
+    <p class="label babout__label">About the book</p>
+    <div class="babout__copy">
+      <p class="babout__text">Not a history lecture. A family album for everyone who ever folded a flyer, carried a chair or stayed up for the results.</p>
+      <ul class="facts">
+        {facts.map((f) => <li><strong>{f.n}</strong><span class="mono">{f.l}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="preview wrap">
+    <div class="preview__head">
+      <h2 class="display">Preview pages</h2>
+      <p>Pages shown are mock-ups.<br />Final layouts by the book team.</p>
+    </div>
+    <div class="spreads" tabindex="0" role="region" aria-label="Preview pages">
+      {spreads.map((s) => (
+        <figure class="spread" style={`--r:${s.r};--x:${s.x};--y:${s.y}`}>
+          <div class="spread__page">
+            <div class="photo spread__a"><img src={`/img/${s.a}.jpg`} alt="" loading="lazy" /></div>
+            <figcaption>{s.title}</figcaption>
+          </div>
+          <div class="spread__page spread__page--r">
+            <p>Captions and stories sit here in the final layout, set by the book team.</p>
+            <div class="photo spread__b"><img src={`/img/${s.b}.jpg`} alt="" loading="lazy" /></div>
+          </div>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <section class="contrib wrap">
+    <h2 class="display">Contributors</h2>
+    <ul class="contrib__cards">
+      {contributors.map((c) => {
+        const Tag = c.href ? 'a' : 'div';
+        return (
+          <li>
+            <Tag class="ccard" href={c.href} style={`background:${c.bg}`}>
+              <div class="photo ccard__photo"><img src={`/img/${c.photo}.jpg`} alt="" loading="lazy" /></div>
+              <div class="ccard__meta"><h3>{c.role}</h3><span>{c.note}</span></div>
+            </Tag>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  <section class="gallery wrap">
+    <h2 class="display">From the archive</h2>
+    <div class="gallery__grid">
+      {gallery.map((col) => (
+        <div class="gallery__col">
+          {col.map((g) => <div class="photo" style={`--h:${g.h}`}><img src={`/img/${g.p}.jpg`} alt="" loading="lazy" /></div>)}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="preorder wrap" id="preorder">
+    <div class="preorder__block">
+      <div class="preorder__photo"><div class="polaroid" style="--r:6deg"><img src="/img/book.jpg" alt="" /></div></div>
+      <div class="preorder__copy">
+        <h2 class="preorder__title">Reserve your copy</h2>
+        <fieldset class="formats">
+          <legend class="visually-hidden">Format</legend>
+          <label class="format"><input type="radio" name="format" value="hardcover" checked /><strong>Hardcover</strong><span>Price TBC</span></label>
+          <label class="format"><input type="radio" name="format" value="bundle" /><strong>Book + tote bundle</strong><span>Price TBC</span></label>
+        </fieldset>
+        <p>Pre-orders open with the book reveal (August to September 2027). Ships in time for 3 November.</p>
+        <Cta href="mailto:hello@wp70.sg?subject=Book%20pre-order" label="Pre-order now" tone="sun" size="lg" split />
+      </div>
+    </div>
+  </section>
+</Base>
+
+
+<style>
+  .bhero { position: relative; height: calc(900 * var(--u)); min-height: 640px; overflow: hidden; }
+  .bhero__title { position: relative; z-index: 2; padding-top: calc(32 * var(--u)); font-weight: 700; font-size: calc(250 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
+  .bhero__squiggle { position: absolute; left: 0; top: calc(320 * var(--u)); width: calc(1400 * var(--u)); height: calc(560 * var(--u)); max-width: none; pointer-events: none; }
+  .bhero__copy { position: absolute; left: var(--gutter); top: calc(400 * var(--u)); width: calc(560 * var(--u)); min-width: 380px; display: flex; flex-direction: column; gap: 32px; z-index: 2; }
+  .bhero__copy p { font-weight: 500; font-size: calc(22.1 * var(--u)); line-height: 1.35; letter-spacing: -.01em; }
+  .bhero__copy a { text-decoration: underline; text-underline-offset: 3px; }
+  .bhero__actions { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .bhero__photo { left: calc(760 * var(--u)); top: calc(359 * var(--u)); width: calc(560 * var(--u)); height: calc(560 * var(--u)); padding: calc(16 * var(--u)); }
+  .bhero__sticker {
+    position: absolute; left: calc(703 * var(--u)); top: calc(704 * var(--u)); width: calc(170 * var(--u)); height: calc(170 * var(--u));
+    border-radius: 999px; background: var(--blue); color: var(--white); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    transform: rotate(-10deg); z-index: 3;
+  }
+  .bhero__sticker strong { font-size: calc(22 * var(--u)); text-transform: uppercase; letter-spacing: -.01em; }
+  .bhero__sticker span { font-family: var(--mono); font-size: calc(11 * var(--u)); letter-spacing: .03em; text-transform: uppercase; }
+
+  .babout { padding-top: calc(120 * var(--u)); padding-bottom: 40px; display: flex; gap: 40px; }
+  .babout__label { width: calc(330 * var(--u)); flex: none; }
+  .babout__copy { display: flex; flex-direction: column; gap: 56px; max-width: 960px; }
+  .babout__text { font-weight: 500; font-size: calc(31.3 * var(--u)); line-height: 1.25; letter-spacing: -.01em; }
+  .facts { display: flex; gap: 48px; flex-wrap: wrap; }
+  .facts li { display: flex; flex-direction: column; gap: 8px; }
+  .facts strong { color: var(--blue); font-size: calc(54 * var(--u)); line-height: .9; letter-spacing: -.03em; }
+
+  .preview { padding-top: calc(104 * var(--u)); padding-bottom: 40px; display: flex; flex-direction: column; gap: 40px; }
+  .preview__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+  .preview__head p { color: var(--stone); text-align: right; font-size: 13.8px; line-height: 1.45; }
+  .spreads { position: relative; height: calc(520 * var(--u)); }
+  .spread {
+    position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u));
+    display: flex; gap: calc(16 * var(--u)); background: var(--white); border-radius: 10px; padding: calc(24 * var(--u));
+    box-shadow: 0 14px 34px rgba(26, 13, 0, .14); transform: rotate(var(--r)); transition: transform .3s, z-index 0s;
+  }
+  .spread:hover { transform: rotate(0deg) scale(1.03); z-index: 5; }
+  .spread__page { display: flex; flex-direction: column; gap: 16px; }
+  .spread__page--r { justify-content: space-between; width: calc(190 * var(--u)); }
+  .spread__a { width: calc(250 * var(--u)); height: calc(300 * var(--u)); border-radius: 6px; }
+  .spread__b { width: calc(190 * var(--u)); height: calc(240 * var(--u)); border-radius: 6px; }
+  .spread figcaption { font-weight: 700; font-size: calc(20 * var(--u)); letter-spacing: -.01em; text-transform: uppercase; }
+  .spread__page--r p { font-size: 11px; line-height: 1.4; color: var(--stone); }
+
+  .contrib, .gallery { padding-top: calc(104 * var(--u)); padding-bottom: 40px; display: flex; flex-direction: column; gap: 40px; }
+  .contrib__cards { display: flex; gap: 24px; }
+  .contrib__cards li { flex: 1; min-width: 0; }
+  .ccard { height: 100%; display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: 24px; transition: transform .25s; }
+  a.ccard:hover { transform: translateY(-4px) rotate(-1deg); }
+  .ccard__photo { height: calc(260 * var(--u)); min-height: 160px; }
+  .ccard__meta { padding: 0 8px 8px; display: flex; flex-direction: column; gap: 4px; text-transform: uppercase; }
+  .ccard__meta h3 { font-weight: 700; font-size: calc(28 * var(--u)); letter-spacing: -.01em; }
+  .ccard__meta span { font-family: var(--mono); font-size: 11px; letter-spacing: .03em; }
+
+  .gallery__grid { display: flex; gap: 16px; }
+  .gallery__col { flex: 1; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .gallery__col .photo { height: calc(var(--h) * var(--u)); }
+
+  .preorder { padding-top: calc(104 * var(--u)); padding-bottom: 64px; }
+  .preorder__block { background: var(--ink); color: var(--white); border-radius: 32px; padding: 56px; display: flex; align-items: center; gap: 56px; overflow: hidden; }
+  .preorder__photo { position: relative; flex: none; width: calc(462 * var(--u)); height: calc(462 * var(--u)); }
+  .preorder__photo .polaroid { left: 6%; top: 6%; width: 88%; height: 88%; padding: 16px; }
+  .preorder__copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 32px; align-items: flex-start; }
+  .preorder__title { font-weight: 700; font-size: calc(67 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
+  .preorder__copy > p { max-width: 600px; font-size: max(15px, calc(15.6 * var(--u))); line-height: 1.45; }
+  .formats { display: flex; gap: 16px; flex-wrap: wrap; border: 0; padding: 0; margin: 0; min-width: 0; }
+  .format { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 24px 24px; border-radius: 20px; background: #292929; color: var(--white); border: 1px solid var(--white); text-transform: uppercase; transition: background .2s, color .2s, transform .2s; position: relative; cursor: pointer; }
+  .format input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .format:has(input:focus-visible) { outline: 3px solid var(--white); outline-offset: 2px; }
+  .format strong { font-size: 18px; letter-spacing: .02em; }
+  .format span { font-family: var(--mono); font-size: 11px; letter-spacing: .03em; }
+  .format:hover { transform: translateY(-2px); }
+  .format:not(:has(input:checked)):hover { background: #333; }
+  .format:has(input:checked) { background: var(--sun); color: var(--ink); border-color: var(--sun); }
+
+  @media (max-width: 1100px) and (min-width: 761px) {
+    .spreads { height: auto; display: flex; flex-wrap: wrap; gap: 24px; }
+    .spread { position: relative; left: auto; top: auto; }
+    .contrib__cards { flex-wrap: wrap; }
+    .contrib__cards li { flex: 1 1 40%; }
+  }
+  @media (max-width: 760px) {
+    .bhero { height: auto; min-height: 0; padding-bottom: 32px; display: flex; flex-direction: column; gap: 24px; }
+    .bhero__title { padding-top: 8px; font-size: calc(92 * var(--u)); }
+    .bhero__squiggle { top: 200px; width: 160%; height: auto; }
+    .bhero__copy { position: relative; left: auto; top: auto; width: auto; min-width: 0; gap: 24px; }
+    .bhero__copy p { font-size: 17px; }
+    .bhero__photo { position: relative; left: auto; top: auto; width: 88%; height: auto; aspect-ratio: 1; padding: 8px; align-self: center; margin-top: 12px; }
+    .bhero__sticker { left: auto; right: 12px; top: auto; bottom: 20px; width: 110px; height: 110px; }
+    .bhero__sticker strong { font-size: 15px; }
+    .bhero__sticker span { font-size: 9px; }
+    .babout { flex-direction: column; gap: 16px; padding-top: 56px; }
+    .babout__label { width: auto; }
+    .babout__text { font-size: 20px; }
+    .babout__copy { gap: 32px; }
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .facts strong { font-size: 40px; }
+    .preview, .contrib, .gallery { padding-top: 56px; gap: 24px; }
+    .preview__head { flex-direction: column; align-items: flex-start; }
+    .preview__head p { text-align: left; }
+    .spreads { height: auto; display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--gutter)); padding: 16px var(--gutter) 24px; scrollbar-width: none; }
+    .spread { position: relative; left: auto; top: auto; flex: none; scroll-snap-align: center; padding: 16px; gap: 8px; transform: rotate(calc(var(--r) / 2)); }
+    .spread__a { width: 150px; height: 190px; }
+    .spread__b, .spread__page--r { width: 120px; }
+    .spread__b { height: 150px; }
+    .spread figcaption { font-size: 14px; }
+    .contrib__cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .ccard { padding: 16px; border-radius: 18px; gap: 8px; }
+    .ccard__photo { min-height: 0; height: 130px; border-radius: 12px; }
+    .ccard__meta { padding: 0 4px 4px; }
+    .ccard__meta h3 { font-size: 17px; }
+    .ccard__meta span { font-size: 9px; }
+    .gallery__grid { gap: 8px; }
+    .gallery__col { gap: 8px; }
+    .gallery__col .photo { height: calc(var(--h) * 0.4px); border-radius: 10px; }
+    .preorder { padding-top: 56px; padding-bottom: 40px; }
+    .preorder__block { flex-direction: column; align-items: stretch; padding: 24px 24px; gap: 32px; border-radius: 24px; }
+    .preorder__photo { width: 100%; height: auto; aspect-ratio: 1; }
+    .preorder__title { font-size: 34px; }
+    .format { padding: 16px 24px; }
+    .format strong { font-size: 15px; }
+  }
+</style>

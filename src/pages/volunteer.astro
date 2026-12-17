@@ -1,0 +1,131 @@
+---
+import Base from '../layouts/Base.astro';
+import Cta from '../components/Cta.astro';
+import { VOLUNTEER_SIGNUP_URL } from '../data/links';
+const roles = [
+  { t: 'On the ground', p: 'House visits, block walks and meet-the-people sessions.', tags: ['Weekends', 'Evenings'], photo: 'leaflet', bg: 'var(--sun)' },
+  { t: 'At events', p: 'Exhibitions, forums, the book launch and the dinner.', tags: ['Sep to Nov 2027'], photo: 'voiddeck', bg: 'var(--blue-soft)' },
+  { t: 'From home', p: 'Scan old photos, transcribe stories, help the archive grow.', tags: ['Remote', 'Flexible'], photo: 'album', bg: 'var(--paper-deep)' },
+  { t: 'Behind the scenes', p: 'Design, video, writing, logistics. Bring your day-job skills.', tags: ['Skills-based'], photo: 'kopi', bg: 'var(--sun)' },
+];
+---
+<Base title="Volunteer" description="Seventy years of this party were built by people giving an evening here and a weekend there. There is room for you.">
+  <section class="vhero wrap">
+    <h1 class="vhero__title">Volunteer</h1>
+    <img class="vhero__squiggle" src="/img/squiggle-volunteer.svg" alt="" width="1500" height="560" />
+    <div class="vhero__copy">
+      <p>Seventy years of this party were built by people giving an evening here and a weekend there. There is room for you, whatever you are good at.</p>
+      <Cta href={VOLUNTEER_SIGNUP_URL} label="Sign up to volunteer" size="lg" split />
+      <span class="mono">Opens the WP volunteer sign-up page</span>
+    </div>
+    <div class="polaroid vhero__a" style="--r:6deg"><img src="/img/walkers.jpg" alt="Three volunteers walking between HDB blocks" /></div>
+    <div class="polaroid vhero__b" style="--r:-5deg"><img src="/img/chairs.jpg" alt="A volunteer stacking blue chairs at a void deck" /></div>
+  </section>
+
+  <section class="roles wrap">
+    <h2 class="display">Pick your<br />kind of build</h2>
+    <ul class="roles__cards">
+      {roles.map((r) => (
+        <li class="role" style={`background:${r.bg}`}>
+          <div class="photo role__photo"><img src={`/img/${r.photo}.jpg`} alt="" loading="lazy" /></div>
+          <div class="role__copy">
+            <div class="tags">{r.tags.map((t) => <span class="tag" style="background:#fff">{t}</span>)}</div>
+            <h3>{r.t}</h3>
+            <p>{r.p}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="vquote wrap">
+    <figure class="vquote__block">
+      <div class="vquote__photo"><div class="polaroid" style="--r:5deg"><img src="/img/corridor.jpg" alt="" /></div></div>
+      <div class="vquote__copy">
+        <blockquote class="serif">“I came for one block visit. That was five years ago.”</blockquote>
+        <figcaption class="mono">Arun, volunteer since 2020 (placeholder)</figcaption>
+      </div>
+    </figure>
+  </section>
+
+  <section class="vcta wrap">
+    <div class="vcta__block">
+      <div class="vcta__copy">
+        <h2>Ready when you are</h2>
+        <p>Sign-ups are handled on the main WP volunteer page.</p>
+        <Cta href={VOLUNTEER_SIGNUP_URL} label="Go to sign-up" tone="sun" size="lg" split />
+      </div>
+      <div class="polaroid vcta__a" style="--r:12deg"><img src="/img/crowd.jpg" alt="" /></div>
+      <div class="polaroid vcta__b" style="--r:-10deg"><img src="/img/letterbox.jpg" alt="" /></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .vhero { position: relative; height: calc(860 * var(--u)); min-height: 620px; overflow: hidden; }
+  .vhero__title { position: relative; z-index: 2; padding-top: calc(32 * var(--u)); font-weight: 700; font-size: calc(216 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
+  .vhero__squiggle { position: absolute; left: calc(-40 * var(--u)); top: calc(300 * var(--u)); width: calc(1500 * var(--u)); height: calc(560 * var(--u)); max-width: none; pointer-events: none; }
+  .vhero__copy { position: absolute; left: var(--gutter); top: calc(380 * var(--u)); width: calc(540 * var(--u)); min-width: 360px; display: flex; flex-direction: column; gap: 32px; align-items: flex-start; z-index: 2; }
+  .vhero__copy p { font-weight: 500; font-size: calc(22.1 * var(--u)); line-height: 1.32; letter-spacing: -.01em; }
+  .vhero__a { left: calc(657 * var(--u)); top: calc(346 * var(--u)); width: calc(330 * var(--u)); height: calc(420 * var(--u)); }
+  .vhero__b { left: calc(1027 * var(--u)); top: calc(365 * var(--u)); width: calc(330 * var(--u)); height: calc(410 * var(--u)); }
+
+  .roles { padding-top: calc(104 * var(--u)); padding-bottom: 40px; display: flex; flex-direction: column; gap: 40px; }
+  .roles__cards { display: flex; gap: 24px; align-items: flex-start; }
+  .role { flex: 1; min-width: 0; border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 16px; transition: transform .25s; }
+  .role:hover { transform: translateY(-4px) rotate(-1deg); }
+  .role__photo { height: calc(240 * var(--u)); min-height: 150px; }
+  .role__copy { padding: 0 8px 8px; display: flex; flex-direction: column; gap: 8px; }
+  .role h3 { font-weight: 700; font-size: calc(28 * var(--u)); line-height: .9; letter-spacing: -.01em; text-transform: uppercase; }
+  .role p { font-size: 13.8px; line-height: 1.45; }
+
+  .vquote { padding-top: calc(104 * var(--u)); padding-bottom: 40px; }
+  .vquote__block { background: var(--blue-soft); border-radius: 32px; padding: 56px; display: flex; align-items: center; gap: 56px; }
+  .vquote__photo { position: relative; flex: none; width: calc(397 * var(--u)); height: calc(470 * var(--u)); }
+  .vquote__photo .polaroid { left: 5%; top: 3%; width: 90%; height: 94%; }
+  .vquote__copy { flex: 1; display: flex; flex-direction: column; gap: 24px; }
+  .vquote blockquote { font-size: calc(58 * var(--u)); line-height: 1.1; letter-spacing: -.01em; }
+  .vquote figcaption { color: var(--ink); font-size: 13px; }
+
+  .vcta { padding-top: calc(104 * var(--u)); padding-bottom: 64px; }
+  .vcta__block { position: relative; background: var(--ink); color: var(--white); border-radius: 32px; height: calc(560 * var(--u)); min-height: 420px; overflow: hidden; display: flex; justify-content: center; }
+  .vcta__copy { position: relative; z-index: 2; margin-top: calc(130 * var(--u)); display: flex; flex-direction: column; align-items: center; gap: 32px; text-align: center; }
+  .vcta__copy h2 { font-weight: 700; font-size: calc(78 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
+  .vcta__copy p { font-size: 16.6px; }
+  .vcta__a { left: calc(-75 * var(--u)); top: calc(356 * var(--u)); width: calc(280 * var(--u)); height: calc(220 * var(--u)); }
+  .vcta__b { left: calc(1185 * var(--u)); top: calc(276 * var(--u)); width: calc(240 * var(--u)); height: calc(300 * var(--u)); }
+
+  @media (max-width: 1100px) and (min-width: 761px) {
+    .roles__cards { flex-wrap: wrap; }
+    .role { flex: 1 1 40%; }
+    .vhero__a { left: auto; right: 260px; }
+    .vhero__b { left: auto; right: 20px; }
+  }
+  @media (max-width: 760px) {
+    .vhero { height: auto; min-height: 0; padding-bottom: 40px; display: flex; flex-direction: column; gap: 24px; }
+    .vhero__title { padding-top: 8px; font-size: calc(76 * var(--u)); }
+    .vhero__squiggle { top: 260px; left: -20%; width: 160%; height: auto; }
+    .vhero__copy { position: relative; left: auto; top: auto; width: auto; min-width: 0; gap: 16px; }
+    .vhero__copy p { font-size: 17px; }
+    .vhero__a, .vhero__b { position: relative; left: auto; top: auto; width: 56%; height: auto; aspect-ratio: 33 / 42; padding: 8px; }
+    .vhero__a { margin-top: 8px; }
+    .vhero__b { align-self: flex-end; margin-top: -45%; }
+    .roles { padding-top: 56px; gap: 24px; }
+    .roles__cards { flex-direction: column; gap: 16px; }
+    .role { width: 100%; padding: 16px; border-radius: 20px; }
+    .role__photo { height: 180px; }
+    .role h3 { font-size: 22px; }
+    .vquote { padding-top: 56px; }
+    .vquote__block { flex-direction: column; align-items: stretch; padding: 24px 24px; gap: 24px; border-radius: 24px; }
+    .vquote__photo { width: 80%; height: auto; aspect-ratio: 36 / 44; align-self: center; }
+    .vquote blockquote { font-size: 30px; }
+    .vquote figcaption { font-size: 11px; }
+    .vcta { padding-top: 56px; padding-bottom: 40px; }
+    .vcta__block { height: auto; min-height: 0; padding: 48px 24px 232px; border-radius: 24px; }
+    .vcta__copy { margin-top: 0; gap: 16px; }
+    .vcta__copy h2 { font-size: 34px; }
+    .vcta__copy p { font-size: 15px; }
+    .vcta__a { left: -30px; top: auto; bottom: 20px; width: 190px; height: 150px; }
+    .vcta__b { left: auto; right: -20px; top: auto; bottom: 30px; width: 150px; height: 190px; }
+  }
+</style>

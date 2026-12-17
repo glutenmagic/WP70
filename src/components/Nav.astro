@@ -1,0 +1,123 @@
+---
+import { navLinks } from './nav-links';
+import Cta from './Cta.astro';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const menuLinks = [...navLinks, { href: '/volunteer', label: 'Volunteer' }];
+---
+<header class="nav">
+  <div class="nav__bar">
+    <a href="/" class="nav__logo" aria-label="WP70 home"><img src="/img/logo.svg" alt="WP70" width="48" height="48" /></a>
+    <nav class="nav__links" aria-label="Main">
+      {navLinks.map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+    <div class="nav__actions">
+      <a href="/volunteer" class="nav__volunteer" aria-current={path === '/volunteer' ? 'page' : undefined}>Volunteer</a>
+      <Cta href="/donate" label="Donate" size="sm" />
+      <button class="nav__menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu" data-menu-open>
+        <img src="/img/icon-menu.svg" alt="" width="17" height="17" />
+      </button>
+    </div>
+  </div>
+
+  <div class="menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+    <div class="menu__bar">
+      <a href="/" class="nav__logo" aria-label="WP70 home"><img src="/img/logo.svg" alt="" width="40" height="40" /></a>
+      <div class="nav__actions">
+        <Cta href="/donate" label="Donate" size="sm" />
+        <button class="nav__menu-btn nav__menu-btn--white" aria-label="Close menu" data-menu-close>
+          <img src="/img/icon-x.svg" alt="" width="17" height="17" />
+        </button>
+      </div>
+    </div>
+    <ul class="menu__links">
+      {menuLinks.map((l, i) => (
+        <li>
+          <a href={l.href} class:list={{ 'is-current': path === l.href }} aria-current={path === l.href ? 'page' : undefined}>
+            <span>{l.label}</span><span class="menu__num">{String(i + 1).padStart(2, '0')}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="menu__cta"><Cta href="/submit" label="Share a memory" tone="sun" /></div>
+    <div class="polaroid menu__photo" style="--r:-10deg"><img src="/img/kopi.jpg" alt="" /></div>
+  </div>
+</header>
+
+<script>
+  const menu = document.getElementById('mobile-menu')!;
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]')!;
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]')!;
+  const setOpen = (open: boolean) => {
+    menu.hidden = !open;
+    openBtn.setAttribute('aria-expanded', String(open));
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    // Treat the menu as a modal: everything behind it is inert while it is open.
+    document.querySelectorAll<HTMLElement>('main, footer, .skip-link, .nav__bar').forEach((el) => { el.inert = open; });
+    (open ? closeBtn : openBtn).focus();
+  };
+  openBtn.addEventListener('click', () => setOpen(true));
+  closeBtn.addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) setOpen(false); });
+  menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  const nav = document.querySelector<HTMLElement>('.nav')!;
+  const onScroll = () => nav.classList.toggle('is-scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+</script>
+
+<style>
+  /* Floating pill nav: sticks to the top with an inset, over the content. */
+  .nav { position: sticky; top: 0; z-index: 50; padding: 16px var(--gutter) 0; max-width: 1440px; margin: 0 auto; pointer-events: none; }
+  .nav__bar {
+    pointer-events: auto; display: flex; align-items: center; justify-content: space-between; height: 64px;
+    padding: 0 8px 0 24px; border-radius: 999px;
+    background: rgba(255, 255, 255, .82); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 8px 24px rgba(26, 13, 0, .08), 0 0 0 1px rgba(17, 17, 17, .06);
+    transition: box-shadow .3s ease, background .3s ease;
+  }
+  .nav.is-scrolled .nav__bar { background: rgba(255, 255, 255, .92); box-shadow: 0 16px 40px rgba(26, 13, 0, .16), 0 0 0 1px rgba(17, 17, 17, .06); }
+  .nav__logo { display: flex; align-items: center; }
+  .nav__logo img { width: 40px; height: 40px; }
+  .nav__links { display: flex; gap: calc(40 * var(--u)); }
+  .nav__links a, .nav__volunteer {
+    font-weight: 700; font-size: 14px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; padding-bottom: 4px;
+    transition: background-size .25s ease;
+  }
+  .nav__links a:hover, .nav__volunteer:hover, .nav__links a[aria-current], .nav__volunteer[aria-current] { background-size: 100% 2px; }
+  .nav__links a:hover, .nav__volunteer:hover { color: var(--blue); }
+  .nav__links a, .nav__volunteer { transition: background-size .25s ease, color .2s ease; }
+  .nav__logo img { transition: transform .25s ease; }
+  .nav__logo:hover img { transform: rotate(-8deg) scale(1.06); }
+  .nav__menu-btn { transition: background .2s ease; }
+  .nav__menu-btn:hover { background: #333; }
+  .nav__menu-btn--white:hover { background: var(--paper-deep); }
+  .nav__actions { display: flex; align-items: center; gap: 16px; }
+  .nav__menu-btn { display: none; width: 40px; height: 40px; border-radius: 999px; border: 0; background: var(--ink); align-items: center; justify-content: center; }
+  .nav__menu-btn img { width: 17px; height: 17px; }
+  .nav__menu-btn--white { background: var(--white); }
+
+  /* Tablet and phone: the same pill, with the links moved into the menu. */
+  @media (max-width: 1100px) {
+    .nav__links, .nav__volunteer { display: none; }
+    .nav__actions { gap: 8px; }
+    .nav__menu-btn { display: inline-flex; }
+  }
+  @media (max-width: 760px) {
+    .nav__bar { padding: 0 8px 0 16px; }
+  }
+
+  .menu { pointer-events: auto; position: fixed; inset: 0; background: var(--ink); color: var(--white); overflow: hidden auto; z-index: 100; }
+  .menu[hidden] { display: none; }
+  .menu__bar { display: flex; align-items: center; justify-content: space-between; height: 64px; margin: 16px var(--gutter) 0; padding: 0 8px 0 24px; }
+  @media (max-width: 760px) { .menu__bar { padding: 0 8px 0 16px; } }
+  .menu__links { padding: 24px var(--gutter) 0; }
+  .menu__links li { border-bottom: 1px solid var(--white); }
+  .menu__links a { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; text-transform: uppercase; }
+  .menu__links a span:first-child { font-weight: 700; font-size: 30px; line-height: .96; letter-spacing: -.03em; }
+  .menu__links a:hover span:first-child, .menu__links a.is-current span:first-child { color: var(--sun); }
+  .menu__num { font-family: var(--mono); font-size: 11px; letter-spacing: .02em; }
+  .menu__cta { padding: 32px var(--gutter); }
+  .menu__cta :global(.cta) { --cta-h: 52px !important; --cta-fs: 15px !important; }
+  .menu__photo { position: absolute; width: 150px; height: 180px; padding: 8px; border-radius: 6px; right: -30px; bottom: -40px; }
+  @media (min-height: 760px) { .menu__photo { bottom: 20px; } }
+</style>

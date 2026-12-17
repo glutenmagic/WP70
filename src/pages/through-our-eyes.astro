@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import Cta from '../components/Cta.astro';
+import MemoryMap from '../components/MemoryMap.astro';
+import { memories } from '../data/memories';
+const latest = [...memories].slice(0, 6);
+const tone = (y: number) => (y % 3 === 0 ? 'tag--sun' : y % 3 === 1 ? 'tag--blue' : '');
+---
+<Base title="Through Our Eyes" description="A living map of memories from every corner of Singapore.">
+  <section class="thead wrap">
+    <h1 class="thead__title">Through<br />our eyes</h1>
+    <div class="thead__intro">
+      <p>Every pin is a memory from a volunteer or resident. Filter by decade, ward, event or theme, or drop your own pin on the map.</p>
+      <Cta href="/submit" label="Add your memory" size="lg" split />
+    </div>
+  </section>
+
+  <MemoryMap variant="full" initialWard="HOUGANG" />
+
+  <section class="latest wrap" id="latest">
+    <div class="latest__head">
+      <h2 class="display">Latest memories</h2>
+      <Cta href="/through-our-eyes#latest" label="See all" tone="ink" size="md" split />
+    </div>
+    <div class="latest__grid">
+      {latest.map((m) => (
+        <article class="lcard" id={`memory-${m.id}`} data-reveal>
+          <a href={`/through-our-eyes?m=${m.id}`} class="photo lcard__photo" aria-hidden="true" tabindex="-1"><img src={`/img/${m.photo}.jpg`} alt="" loading="lazy" /></a>
+          <div class="tags"><span class:list={['tag', tone(m.year)]}>{m.year}</span><span class="tag" style="background:#fff">{m.place}</span></div>
+          <h3><a href={`/through-our-eyes?m=${m.id}`}>{m.title}</a></h3>
+          <p class="lcard__story">{m.story}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .thead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 40px; padding-top: 40px; padding-bottom: 40px; }
+  .thead__title { font-weight: 700; font-size: calc(154 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; white-space: nowrap; }
+  .thead__intro { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+  .thead__intro p { width: auto; max-width: 480px; font-weight: 500; font-size: 20.2px; line-height: 1.35; letter-spacing: -.01em; }
+  .latest { padding-top: calc(120 * var(--u)); padding-bottom: 80px; display: flex; flex-direction: column; gap: 40px; }
+  .latest__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+  .latest__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 24px; }
+  .lcard { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 40px; }
+  .lcard__photo { display: block; aspect-ratio: 440 / 316.8; }
+  .lcard__photo { transition: box-shadow .3s ease, transform .3s ease; }
+  .lcard:hover .lcard__photo { box-shadow: 0 16px 40px rgba(17, 17, 17, .16); transform: translateY(-4px); }
+  .lcard h3 a:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  .lcard__photo img { transition: transform .5s; }
+  .lcard__photo:hover img { transform: scale(1.03); }
+  .lcard h3 { font-weight: 700; font-size: calc(31 * var(--u)); line-height: .9; letter-spacing: -.01em; text-transform: uppercase; }
+  .lcard__story { display: none; font-size: 14px; line-height: 1.45; }
+  .lcard:target .lcard__story { display: block; }
+  .lcard:target .lcard__photo { outline: 4px solid var(--sun); outline-offset: 4px; }
+
+  @media (max-width: 1100px) and (min-width: 761px) {
+    .thead__intro p { width: auto; max-width: 340px; font-size: 16px; }
+    .latest__grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 760px) {
+    .thead { flex-direction: column; align-items: stretch; gap: 16px; padding-top: 8px; padding-bottom: 24px; }
+    .thead__title { font-size: calc(64 * var(--u)); white-space: normal; overflow-wrap: anywhere; }
+    .thead__intro p { width: auto; font-size: 15px; }
+    .latest { padding-top: 56px; gap: 24px; }
+    .latest__head { flex-direction: column; align-items: flex-start; }
+    .latest__grid { grid-template-columns: 1fr; gap: 32px; }
+    .lcard h3 { font-size: 22px; }
+  }
+</style>

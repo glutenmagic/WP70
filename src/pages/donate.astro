@@ -1,0 +1,184 @@
+---
+import Base from '../layouts/Base.astro';
+import Cta from '../components/Cta.astro';
+import Faq from '../components/Faq.astro';
+const amounts = [20, 50, 100];
+const uses = [
+  { t: 'On the ground', p: 'Printing, venues and the tools of outreach in every ward.', bg: 'var(--sun)' },
+  { t: 'The archive', p: 'Scanning, storing and sharing seventy years of memories.', bg: 'var(--blue-soft)' },
+  { t: 'The next generation', p: 'Training new volunteers to keep building, better.', bg: 'var(--red)', light: true },
+];
+const faqs = [
+  { q: 'Who can donate?', a: 'Political donations in Singapore are governed by the Political Donations Act. In general only Singapore citizens aged 21 and above and Singapore-controlled companies can give. Final wording to be confirmed by the party.' },
+  { q: 'Can I give anonymously?', a: 'Answer to be confirmed by the party.' },
+  { q: 'How do I stop a monthly gift?', a: 'Answer to be confirmed by the party once the payment provider is chosen.' },
+  { q: 'Is my donation tax-deductible?', a: 'Answer to be confirmed by the party.' },
+];
+---
+<Base title="Donate" description="Small, steady gifts keep the work going between elections. Give once, or become a monthly builder.">
+  <section class="dhead wrap"><h1 class="dhead__title">Donate</h1></section>
+
+  <section class="dbody wrap">
+    <div class="dbody__left">
+      <p class="dbody__lede">Small, steady gifts keep the work going between elections: the flyers, the venues, the folding tables. Give once, or become a monthly builder.</p>
+      <div class="dbody__collage">
+        <div class="polaroid dbody__a" style="--r:6deg"><img src="/img/hammer.jpg" alt="A hammer and measuring tools on a workbench" /></div>
+        <div class="polaroid dbody__b" style="--r:-7deg"><img src="/img/chairs.jpg" alt="A volunteer stacking blue chairs at a void deck" /></div>
+      </div>
+    </div>
+
+    <form class="dcard" data-demo-form>
+      <div class="dcard__fields" data-hide-on-success>
+        <div class="freq" role="radiogroup" aria-label="How often">
+          <label><input type="radio" name="freq" value="one-off" class="visually-hidden" /><span>One-off</span></label>
+          <label><input type="radio" name="freq" value="monthly" class="visually-hidden" checked /><span>Monthly</span></label>
+        </div>
+
+        <fieldset class="amounts">
+          <legend>Choose an amount</legend>
+          <div class="amounts__row">
+            {amounts.map((a) => <label><input type="radio" name="amount" value={a} class="visually-hidden" checked={a === 50} /><span>S${a}</span></label>)}
+            <label><input type="radio" name="amount" value="other" class="visually-hidden" /><span>Other</span></label>
+          </div>
+          <label class="field amounts__other" hidden>
+            <span>Your amount (S$)</span>
+            <input class="input" type="number" name="other" min="1" step="1" inputmode="numeric" placeholder="e.g. 30" />
+          </label>
+        </fieldset>
+
+        <p class="impact">S$50 a month helps keep one void deck exhibition running for a weekend. (Example, to confirm)</p>
+
+        <div class="dcard__row">
+          <label class="field"><span>Full name (as in NRIC, required)</span><input class="input" name="name" required autocomplete="name" placeholder="Tan Mei Ling" /></label>
+          <label class="field"><span>Email (required)</span><input class="input" type="email" name="email" required autocomplete="email" placeholder="you@email.com" /></label>
+        </div>
+
+        <label class="consent">
+          <input type="checkbox" name="declaration" required class="visually-hidden" />
+          <span class="consent__box"><img src="/img/check-white.svg" alt="" /></span>
+          <span>(Required) I confirm I am a Singapore citizen aged 21 or above, and this donation is my own money. (Declaration wording to be confirmed by the party.)</span>
+        </label>
+
+        <Cta type="submit" label="Donate S$50 monthly" size="lg" split class="dcard__submit" />
+      </div>
+      <div class="form-success dcard__done" hidden>
+        <h2>Thank you, builder.</h2>
+        <p>This is a preview, so nothing has been charged. Online giving opens with the WP70 launch.</p>
+      </div>
+    </form>
+  </section>
+
+  <section class="uses wrap">
+    <h2 class="display">Where your<br />money goes</h2>
+    <ul class="uses__cards">
+      {uses.map((u) => <li style={`background:${u.bg}${u.light ? ';color:#fff' : ''}`}><h3>{u.t}</h3><p>{u.p}</p></li>)}
+    </ul>
+  </section>
+
+  <Faq title="Good to know" items={faqs} />
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.dcard')!;
+  const label = form.querySelector<HTMLElement>('.dcard__submit .cta__pill')!;
+  const other = form.querySelector<HTMLElement>('.amounts__other')!;
+  const otherInput = other.querySelector<HTMLInputElement>('input')!;
+  const impact = form.querySelector<HTMLElement>('.impact')!;
+  const arrow = label.querySelector('img');
+  function update() {
+    const fd = new FormData(form);
+    const freq = fd.get('freq');
+    const amt = fd.get('amount');
+    const isOther = amt === 'other';
+    other.hidden = !isOther;
+    otherInput.required = isOther;
+    const val = isOther ? (otherInput.value ? `S$${otherInput.value}` : '') : `S$${amt}`;
+    const text = `Donate ${val ? val + ' ' : ''}${freq === 'monthly' ? 'monthly' : 'once'}`.replace(/\s+/g, ' ');
+    label.firstChild!.textContent = text;
+    if (arrow && !label.contains(arrow)) label.append(arrow);
+    impact.hidden = !(amt === '50' && freq === 'monthly');
+  }
+  form.addEventListener('change', update);
+  otherInput.addEventListener('input', update);
+  update();
+</script>
+
+<style>
+  .dhead { padding-top: 40px; padding-bottom: 24px; }
+  .dhead__title { font-weight: 700; font-size: calc(309 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
+
+  .dbody { padding-top: 24px; padding-bottom: 40px; display: flex; gap: 40px; align-items: flex-start; }
+  .dbody__left { width: calc(560 * var(--u)); flex: none; display: flex; flex-direction: column; gap: 32px; }
+  .dbody__lede { font-weight: 500; font-size: calc(22.1 * var(--u)); line-height: 1.32; letter-spacing: -.01em; }
+  .dbody__collage { position: relative; height: calc(460 * var(--u)); }
+  .dbody__a { left: calc(-22 * var(--u)); top: calc(46 * var(--u)); width: calc(320 * var(--u)); height: calc(400 * var(--u)); }
+  .dbody__b { left: calc(288 * var(--u)); top: calc(93 * var(--u)); width: calc(260 * var(--u)); height: calc(320 * var(--u)); }
+
+  .dcard { flex: 1; min-width: 0; background: var(--white); border-radius: 32px; padding: 40px; }
+  .dcard__fields { display: flex; flex-direction: column; gap: 32px; align-items: stretch; }
+  .freq { display: flex; background: var(--paper-deep); border-radius: 999px; padding: 8px; }
+  .freq label { flex: 1; cursor: pointer; }
+  .freq span { display: block; text-align: center; padding: 16px; border-radius: 999px; font-weight: 700; font-size: 15px; letter-spacing: .02em; text-transform: uppercase; transition: background .2s, color .2s; }
+  .freq input:checked + span { background: var(--ink); color: var(--white); }
+  .freq label:hover input:not(:checked) + span { background: var(--white); }
+  .freq label:hover input:checked + span { background: #333; }
+  .consent:hover .consent__box { box-shadow: 0 0 0 4px rgba(82, 88, 214, .25); }
+  .freq input:focus-visible + span, .amounts input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--white); }
+  .amounts { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+  .amounts legend { padding: 0; margin-bottom: 16px; font-weight: 700; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; }
+  .amounts__row { display: flex; gap: 16px; }
+  .amounts__row label { flex: 1; cursor: pointer; }
+  .amounts__row span { display: block; text-align: center; padding: 24px 0; border-radius: 20px; border: 1px solid var(--ink); background: var(--paper); font-weight: 700; font-size: calc(28 * var(--u)); letter-spacing: -.01em; transition: background .2s; }
+  .amounts__row label:hover span { background: var(--paper-deep); }
+  .amounts__row input:checked + span { background: var(--sun); box-shadow: inset 0 0 0 1px var(--ink); }
+  .amounts__row label:hover input:checked + span { background: #ffc870; }
+  .impact { background: var(--blue-soft); border-radius: 20px; padding: 24px; font-size: 14.7px; line-height: 1.4; }
+  .impact[hidden], .amounts__other[hidden] { display: none; }
+  .dcard__row { display: flex; gap: 16px; }
+  .dcard__row .field { flex: 1; }
+  .dcard__row .input { background: var(--paper); height: 60px; }
+  .consent { display: flex; gap: 16px; align-items: flex-start; font-size: 12.9px; line-height: 1.45; cursor: pointer; }
+  .consent__box { width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--blue); display: inline-flex; align-items: center; justify-content: center; flex: none; background: var(--white); }
+  .consent__box img { width: 14px; height: 14px; opacity: 0; }
+  .consent input:checked + .consent__box { background: var(--blue); }
+  .consent input:checked + .consent__box img { opacity: 1; }
+  .consent input:focus-visible + .consent__box { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--white); }
+  .dcard__submit { align-self: flex-start; }
+  .dcard__done { display: flex; flex-direction: column; gap: 16px; color: var(--ink); padding: 40px 0; }
+  .dcard__done[hidden] { display: none; }
+  .dcard__done h2 { font-weight: 700; font-size: calc(50 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; color: var(--blue); }
+  .dcard__done p { font-size: 15.6px; line-height: 1.45; font-weight: 400; }
+
+  .uses { padding-top: calc(104 * var(--u)); padding-bottom: 40px; display: flex; flex-direction: column; gap: 40px; }
+  .uses__cards { display: flex; gap: 24px; }
+  .uses__cards li { flex: 1; height: calc(320 * var(--u)); min-height: 240px; border-radius: 24px; padding: 32px; display: flex; flex-direction: column; justify-content: space-between; }
+  .uses__cards h3 { font-weight: 700; font-size: calc(36 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
+  .uses__cards p { font-size: max(15px, calc(15.6 * var(--u))); line-height: 1.45; }
+
+  @media (max-width: 1100px) and (min-width: 761px) {
+    .dbody { flex-direction: column; }
+    .dbody__left { width: 100%; }
+    .dcard { width: 100%; }
+  }
+  @media (max-width: 760px) {
+    .dhead { padding-top: 8px; padding-bottom: 8px; }
+    .dhead__title { font-size: calc(104 * var(--u)); }
+    .dbody { flex-direction: column; gap: 24px; }
+    .dbody__left { width: 100%; gap: 8px; }
+    .dbody__lede { font-size: 17px; }
+    .dbody__collage { height: 260px; }
+    .dbody__a { left: 0; top: 20px; width: 52%; height: 220px; padding: 8px; }
+    .dbody__b { left: auto; right: 0; top: 30px; width: 46%; height: 200px; padding: 8px; }
+    .dcard { padding: 24px; border-radius: 24px; }
+    .dcard__fields { gap: 24px; }
+    .freq span { padding: 16px; font-size: 13px; }
+    .amounts__row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .amounts__row span { font-size: 22px; padding: 16px 0; border-radius: 16px; }
+    .dcard__row { flex-direction: column; }
+    .dcard__done h2 { font-size: 30px; }
+    .uses { padding-top: 56px; gap: 24px; }
+    .uses__cards { flex-direction: column; gap: 16px; }
+    .uses__cards li { height: auto; min-height: 0; padding: 24px; gap: 40px; border-radius: 20px; }
+    .uses__cards h3 { font-size: 26px; }
+  }
+</style>

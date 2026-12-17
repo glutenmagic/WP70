@@ -1,0 +1,93 @@
+---
+import Cta from './Cta.astro';
+---
+<footer class="footer page">
+  <div class="footer__panel">
+    <div class="footer__top">
+      <div class="footer__card" id="get-involved">
+        <h2 class="footer__title">Keep building with us</h2>
+        <p class="footer__lede">Give an evening, or give what you can. Every volunteer and every dollar keeps the work going.</p>
+        <div class="footer__actions">
+          <Cta href="/volunteer" label="Volunteer" />
+          <Cta href="/donate" label="Donate" tone="ink" />
+        </div>
+      </div>
+      <div class="footer__cols">
+        <div class="footer__col footer__col--write">
+          <h3>Write to us</h3>
+          <a href="mailto:hello@wp70.sg">hello@wp70.sg</a>
+          <a href="mailto:hello@wp70.sg?subject=Media%20enquiry">Media enquiries</a>
+        </div>
+        <div class="footer__col">
+          <h3>Explore</h3>
+          <a href="/about">About</a>
+          <a href="/through-our-eyes">Through Our Eyes</a>
+          <a href="/#builders">Builders</a>
+          <a href="/events">Events</a>
+          <a href="/book" class="footer__desk">Book</a>
+          <a href="/merch" class="footer__desk">Merch</a>
+        </div>
+        <div class="footer__col">
+          <h3><span class="footer__desk">Follow us on</span><span class="footer__mob">Follow us</span></h3>
+          <a href="https://www.instagram.com/" rel="noopener">Instagram</a>
+          <a href="https://www.facebook.com/" rel="noopener">Facebook</a>
+          <a href="https://www.tiktok.com/" rel="noopener">TikTok</a>
+          <a href="https://www.youtube.com/" rel="noopener" class="footer__desk">YouTube</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer__wordmark">
+      <p>WP70</p>
+      <img src="/img/multicolour-squiggle.svg" alt="" width="273" height="330" />
+    </div>
+    <div class="footer__bottom">
+      <p>©2027 Workers’ Party. All rights reserved.</p>
+      <p class="footer__desk">WP70 Media Subcommittee</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { padding: var(--gutter); }
+  .footer__panel { background: var(--sun); border-radius: 32px; padding: 40px 40px 32px; overflow: hidden; }
+  .footer__top { display: flex; justify-content: space-between; gap: 40px; }
+  .footer__card { background: var(--paper); border-radius: 24px; padding: 32px; width: min(560px, 48%); display: flex; flex-direction: column; gap: 24px; flex: none; }
+  .footer__title { font-weight: 700; font-size: 36px; line-height: .9; letter-spacing: -.01em; text-transform: uppercase; }
+  .footer__lede { font-size: 14.7px; line-height: 1.45; }
+  .footer__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .footer__cols { display: flex; gap: calc(72 * var(--u)); }
+  .footer__col { display: flex; flex-direction: column; gap: 8px; white-space: nowrap; }
+  .footer__col h3 { font-weight: 700; font-size: 17px; letter-spacing: .02em; text-transform: uppercase; }
+  .footer__col a { font-size: 14.7px; letter-spacing: -.01em; width: fit-content; min-height: 24px; display: inline-flex; align-items: center; }
+  .footer__col a:hover { text-decoration: underline; text-underline-offset: 3px; color: var(--blue); }
+  .footer__mob { display: none; }
+  .footer__wordmark { pointer-events: none; display: flex; gap: 24px; align-items: flex-start; height: calc(387 * var(--u)); }
+  .footer__wordmark p { font-weight: 700; font-size: calc(320 * var(--u)); line-height: .94; letter-spacing: -.03em; white-space: nowrap; }
+  .footer__wordmark img { width: calc(273 * var(--u)); height: calc(330 * var(--u)); }
+  .footer__bottom { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; letter-spacing: .03em; text-transform: uppercase; }
+
+  @media (max-width: 1100px) and (min-width: 761px) {
+    .footer__top { flex-direction: column; }
+    .footer__card { width: 100%; }
+  }
+  @media (max-width: 760px) {
+    .footer { padding: 72px 16px 16px; }
+    .footer__panel { border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 32px; }
+    .footer__top { flex-direction: column; gap: 32px; }
+    .footer__card { width: 100%; padding: 24px; border-radius: 18px; gap: 16px; }
+    .footer__title { font-size: 24px; }
+    .footer__lede { font-size: 13px; }
+    .footer__actions { flex-direction: column; }
+    .footer__actions :global(.cta), .footer__actions :global(.cta__pill) { width: 100%; justify-content: center; }
+    .footer__cols { gap: 32px; }
+    .footer__col { gap: 4px; }
+    .footer__col h3 { font-size: 13px; }
+    .footer__col a { font-size: 12.9px; }
+    .footer__col--write, .footer__desk, .footer__col a.footer__desk { display: none; }
+    .footer__mob { display: inline; }
+    .footer__wordmark { height: auto; }
+    .footer__wordmark p { font-size: calc(103 * var(--u)); line-height: .96; }
+    .footer__wordmark img { display: none; }
+    .footer__bottom { font-size: 10px; }
+  }
+</style>

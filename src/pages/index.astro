@@ -1,0 +1,397 @@
+---
+import Base from '../layouts/Base.astro';
+import Cta from '../components/Cta.astro';
+import MemoryMap from '../components/MemoryMap.astro';
+
+const builders = [
+  { name: 'Auntie Rose', since: 1988, quote: '“I’ve walked these corridors so long, the cats know me.”', photo: 'leaflet', r: 7, y: 60 },
+  { name: 'Mr Tan', since: 1991, quote: '“Someone has to stack the chairs. Might as well be me.”', photo: 'chairs', r: 2, y: 10 },
+  { name: 'Siti', since: 2011, quote: '“Every flyer is a small conversation waiting to happen.”', photo: 'letterbox', r: -3, y: 14 },
+  { name: 'Arun', since: 2020, quote: '“I came for one block visit. That was five years ago.”', photo: 'walkers', r: -8, y: 37 },
+];
+const milestones = [
+  { year: '1957', label: 'Founded' },
+  { year: '1981', label: 'Anson by-election' },
+  { year: '1991', label: 'Hougang' },
+  { year: '2011', label: 'Aljunied GRC' },
+  { year: '2020', label: 'Sengkang GRC' },
+  { year: '2027', label: 'Seventy years', accent: true },
+];
+const ways = [
+  { title: 'The WP70 Book', photo: 'book', tags: [['Out Nov 2027', 'sun'], ['Hardcover', 'blue'], ['Pre-order', '']], copy: 'Seventy years of photos, letters and stories from the people who built the party, collected into one book.', cta: 'Pre-order', href: '/book' },
+  { title: 'Merch', photo: 'merch', tags: [['Limited run', 'sun'], ['Tees and totes', 'blue']], copy: 'Wear the anniversary. Every piece is designed in house and every dollar goes back into the ground work.', cta: 'Shop merch', href: '/merch' },
+  { title: 'Volunteer', photo: 'walkers', tags: [['All ages', 'blue'], ['Weekends', 'sun'], ['No experience', '']], copy: 'Walk a block, run a booth, scan an old photo. There is a job for every kind of builder.', cta: 'Sign up', href: '/volunteer' },
+  { title: 'Donate', photo: 'hammer', tags: [['One-off', 'sun'], ['Monthly', 'blue']], copy: 'Small, steady gifts keep the work going between elections. Give once or become a monthly builder.', cta: 'Give now', href: '/donate' },
+];
+const voices = [
+  { quote: 'I joined to help one evening in 1997. I am still here, mostly because the people are.', name: 'Madam Lim', role: 'Volunteer, Aljunied', bg: 'var(--sun)', fg: 'var(--ink)' },
+  { quote: 'They came back after the election. Nobody else came back after the election.', name: 'Mr Rahman', role: 'Resident, Hougang', bg: 'var(--blue-soft)', fg: 'var(--ink)' },
+  { quote: 'I learnt more about my neighbours in one year of house visits than in twenty years of living here.', name: 'Priya', role: 'Volunteer, Sengkang', bg: 'var(--red)', fg: 'var(--white)' },
+];
+const events = [
+  { date: '25 Mar 2027', title: 'Launch night: Seventy Years, Still Building', where: 'Hougang Central · 7.30pm', photo: 'voiddeck' },
+  { date: '12 Apr 2027', title: 'Memory scanning day: bring your old photos', where: 'Aljunied community club · 10am to 4pm', photo: 'album' },
+  { date: '3 May 2027', title: 'Builders walk: 70 blocks in 70 days', where: 'Sengkang · weekly from 9am', photo: 'walkers' },
+];
+---
+<Base title="Home">
+  <!-- Hero -->
+  <section class="hero wrap">
+    <h1 class="hero__title">
+      <span class="hero__line1">Seventy years.</span>
+      <span class="hero__line2 serif">Still building.</span>
+    </h1>
+    <div class="hero__collage">
+      <img class="hero__squiggle hero__squiggle--d" src="/img/squiggle-hero.svg" alt="" width="1500" height="620" />
+      <img class="hero__squiggle hero__squiggle--m" src="/img/squiggle-hero-mobile.svg" alt="" width="520" height="300" />
+      <div class="hero__intro">
+        <p class="body-l">The Workers’ Party turns 70 on 3 November 2027! This is a place to remember the people who built it, one kopi and one door knock at a time.</p>
+        <div class="hero__ctas">
+          <Cta href="/submit" label="Share a memory" size="lg" />
+          <Cta href="/through-our-eyes" label="Explore the map" tone="sun" size="lg" />
+        </div>
+      </div>
+      <div class="polaroid hero__p hero__p--voiddeck" style="--r:-4deg"><img src="/img/voiddeck.jpg" alt="Volunteers chatting with residents at a void deck table" /></div>
+      <div class="polaroid hero__p hero__p--corridor" style="--r:6deg"><img src="/img/corridor.jpg" alt="An auntie tending plants along an HDB corridor" /></div>
+      <div class="polaroid hero__p hero__p--kopi" style="--r:-7deg"><img src="/img/kopi.jpg" alt="Kopi and kaya toast on a marble kopitiam table" /></div>
+      <div class="hero__sticker"><strong>1957</strong><span>to 2027</span></div>
+    </div>
+  </section>
+
+  <!-- About + builders -->
+  <section class="about wrap" id="about">
+    <div class="about__row" data-reveal>
+      <p class="label about__label">About WP70</p>
+      <div class="about__copy">
+        <p class="about__text">Seventy years ago a small group of people decided Singapore needed another voice. Since then, thousands of volunteers have given their evenings, weekends and patience to keep that voice going. WP70 is our thank you to them, and an invitation to keep building, better.</p>
+        <Cta href="/about" label="Read our story" tone="ink" />
+      </div>
+    </div>
+    <div class="builders" id="builders">
+      <h2 class="display builders__title">Meet the builders <span class="count">({String(builders.length).padStart(2, '0')})</span></h2>
+      <div class="builders__row" tabindex="0" role="region" aria-label="Meet the builders">
+        {builders.map((b) => (
+          <article class="bcard" style={`--r:${b.r}deg; --y:${b.y}`}>
+            <div class="bcard__photo"><img src={`/img/${b.photo}.jpg`} alt="" loading="lazy" /></div>
+            <div class="bcard__meta">
+              <h3>{b.name}</h3>
+              <p class="mono">Volunteer since {b.since}</p>
+              <p class="bcard__quote">{b.quote}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Milestones -->
+  <section class="milestones wrap" aria-label="Milestones">
+    <p class="milestones__label">Milestones that shaped us:</p>
+    <hr class="hairline" />
+    <ol class="milestones__row">
+      {milestones.map((m) => (
+        <li><strong class:list={{ accent: m.accent }}>{m.year}</strong><span class="mono">{m.label}</span></li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- Through Our Eyes teaser -->
+  <section class="toe">
+    <div class="toe__head wrap">
+      <h2 class="display">Through<br />our eyes</h2>
+      <div class="toe__intro">
+        <p class="body-m toe__copy">A living map of memories from every corner of Singapore. Pick a ward, scroll the decades, and see the island the way our volunteers and residents remember it.</p>
+        <Cta href="/submit" label="Add your memory" class="toe__cta-d" />
+      </div>
+    </div>
+    <div class="wrap"><MemoryMap variant="teaser" /></div>
+    <div class="wrap toe__cta-m"><Cta href="/through-our-eyes" label="Open the map" tone="ink" /></div>
+  </section>
+
+  <!-- Ways to join -->
+  <section class="ways wrap">
+    <h2 class="display">Ways to join<br />the build</h2>
+    <div class="ways__grid">
+      {ways.map((w) => (
+        <article class="wcard" data-reveal>
+          <a href={w.href} class="photo wcard__photo" aria-hidden="true" tabindex="-1"><img src={`/img/${w.photo}.jpg`} alt="" loading="lazy" /></a>
+          <div class="wcard__body">
+            <div class="wcard__tags">{w.tags.map(([t, tone]) => <span class:list={['tag', tone && `tag--${tone}`]}>{t}</span>)}</div>
+            <div class="wcard__copy">
+              <h3>{w.title}</h3>
+              <p class="body-m">{w.copy}</p>
+              <Cta href={w.href} label={w.cta} size="md" />
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- Voices -->
+  <section class="voices wrap" data-carousel>
+    <h2 class="display">Hear it from<br />the ground</h2>
+    <div class="voices__track" data-track tabindex="0" role="region" aria-label="Quotes from volunteers">
+      {voices.map((v) => (
+        <blockquote class="qcard" style={`--bg:${v.bg}; --fg:${v.fg}`}>
+          <div>
+            <span class="qcard__mark" aria-hidden="true">“</span>
+            <p class="serif qcard__quote">{v.quote}</p>
+          </div>
+          <footer><p class="qcard__name">{v.name}</p><p class="qcard__role">{v.role}</p></footer>
+        </blockquote>
+      ))}
+    </div>
+    <div class="voices__controls">
+      <button class="round-btn" data-dir="-1" aria-label="Previous quote"><img src="/img/arrow-w-white.svg" alt="" /></button>
+      <button class="round-btn" data-dir="1" aria-label="Next quote"><img src="/img/arrow-e-white.svg" alt="" /></button>
+    </div>
+  </section>
+
+  <!-- Join CTA -->
+  <section class="join wrap">
+    <div class="join__block">
+      <div class="polaroid join__p join__p--crowd" style="--r:14deg"><img src="/img/crowd.jpg" alt="" loading="lazy" /></div>
+      <div class="polaroid join__p join__p--chairs" style="--r:-12deg"><img src="/img/chairs.jpg" alt="" loading="lazy" /></div>
+      <div class="join__copy">
+        <h2 class="join__title">Seventy years of<br />showing up. Your turn.</h2>
+        <img class="join__loop" src="/img/squiggle-loop.svg" alt="" width="70" height="130" />
+        <p class="join__text">Give an evening, a weekend or a memory.<br />Every builder counts.</p>
+        <Cta href="/volunteer" label="Volunteer with us" tone="sun" size="xl" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Upcoming events -->
+  <section class="events wrap">
+    <h2 class="display">Upcoming events</h2>
+    <div class="events__body">
+      <p class="mono events__label">What’s on near you</p>
+      <ul class="events__list">
+        {events.map((e) => (
+          <li class="erow">
+            <div class="photo erow__photo"><img src={`/img/${e.photo}.jpg`} alt="" loading="lazy" /></div>
+            <div class="erow__copy">
+              <p class="mono">{e.date}</p>
+              <h3>{e.title}</h3>
+              <p class="erow__where">{e.where}</p>
+            </div>
+            <Cta href="/events" label="Details" size="md" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((c) => {
+    const track = c.querySelector<HTMLElement>('[data-track]')!;
+    c.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach((b) => b.addEventListener('click', () => {
+      const card = track.firstElementChild as HTMLElement;
+      track.scrollBy({ left: Number(b.dataset.dir) * (card.offsetWidth + 24), behavior: 'smooth' });
+    }));
+  });
+</script>
+
+<style>
+  /* Hero */
+  .hero { padding-top: calc(40 * var(--u)); }
+  .hero__title { display: flex; flex-direction: column; font-weight: 700; }
+  .hero__line1 { font-size: calc(159 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; white-space: nowrap; }
+  .hero__line2 { font-weight: 600; font-size: calc(280 * var(--u)); line-height: .95; letter-spacing: -.03em; color: var(--blue); white-space: nowrap; }
+  .hero__collage { position: relative; height: calc(620 * var(--u)); }
+  .hero__squiggle { position: absolute; pointer-events: none; }
+  .hero__squiggle--d { left: calc(-80 * var(--u)); top: calc(97 * var(--u)); width: calc(1500 * var(--u)); height: calc(620 * var(--u)); max-width: none; }
+  .hero__squiggle--m { display: none; }
+  .hero__intro { position: absolute; left: 0; top: calc(70 * var(--u)); display: flex; flex-direction: column; gap: 32px; z-index: 2; }
+  .hero__intro p { width: calc(500 * var(--u)); min-width: 300px; }
+  .hero__ctas { display: flex; gap: 16px; flex-wrap: wrap; }
+  /* One short float on load, under 5 seconds, so it needs no pause control (WCAG 2.2.2). */
+  .hero__p { animation: float 4.8s ease-in-out 1; }
+  .hero__p--voiddeck { left: calc(616 * var(--u)); top: calc(26 * var(--u)); width: calc(380 * var(--u)); height: calc(470 * var(--u)); }
+  .hero__p--corridor { left: calc(938 * var(--u)); top: calc(126 * var(--u)); width: calc(330 * var(--u)); height: calc(400 * var(--u)); animation-delay: -1.2s; }
+  .hero__p--kopi { left: calc(1043 * var(--u)); top: calc(21 * var(--u)); width: calc(300 * var(--u)); height: calc(240 * var(--u)); animation-delay: -2.4s; }
+  .hero__sticker {
+    position: absolute; left: calc(863 * var(--u)); top: calc(444 * var(--u)); width: calc(150 * var(--u)); height: calc(150 * var(--u));
+    border-radius: 999px; background: var(--sun); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    transform: rotate(12deg); z-index: 3;
+  }
+  .hero__sticker strong { font-size: calc(26 * var(--u)); line-height: .85; letter-spacing: -.01em; }
+  .hero__sticker span { font-family: var(--mono); font-size: calc(12 * var(--u)); letter-spacing: .03em; text-transform: uppercase; }
+  @keyframes float { 50% { translate: 0 -8px; } }
+  @media (prefers-reduced-motion: reduce) { .hero__p { animation: none; } }
+
+  /* About */
+  .about { padding-top: calc(120 * var(--u)); padding-bottom: 40px; display: flex; flex-direction: column; gap: calc(120 * var(--u)); }
+  .about__row { display: flex; gap: 40px; }
+  .about__label { width: calc(330 * var(--u)); flex: none; }
+  .about__copy { display: flex; flex-direction: column; gap: 32px; align-items: flex-start; max-width: 960px; }
+  .about__text { font-weight: 500; font-size: calc(31.3 * var(--u)); line-height: 1.25; letter-spacing: -.01em; }
+  .builders { display: flex; flex-direction: column; gap: 48px; }
+  .builders__title { display: flex; align-items: flex-end; gap: 16px; white-space: nowrap; }
+  .builders__row { display: flex; justify-content: space-between; height: calc(560 * var(--u)); min-height: 480px; padding: 0 8px; }
+  .bcard {
+    background: var(--white); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 8px; width: 310px; flex: none;
+    box-shadow: 0 10px 30px rgba(26, 13, 0, .1); align-self: flex-start; margin-top: calc(var(--y) * var(--u));
+    transform: rotate(var(--r)); transition: transform .3s ease;
+  }
+  .bcard:hover { transform: rotate(0deg) translateY(-6px); }
+  .bcard__photo { height: 300px; border-radius: 12px; overflow: hidden; }
+  .bcard__photo img { width: 100%; height: 100%; object-fit: cover; }
+  .bcard__meta { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .bcard__meta h3 { font-weight: 700; font-size: 22px; line-height: .9; letter-spacing: -.01em; text-transform: uppercase; }
+  .bcard__quote { font-size: 13.8px; line-height: 1.4; letter-spacing: -.01em; }
+
+  /* Milestones */
+  .milestones { padding-top: 64px; padding-bottom: 64px; }
+  .milestones__label { font-weight: 700; font-size: 19px; letter-spacing: -.01em; text-transform: uppercase; padding-bottom: 32px; }
+  .milestones__row { display: flex; justify-content: space-between; padding-top: 32px; gap: 16px; }
+  .milestones__row li { display: flex; flex-direction: column; gap: 4px; }
+  .milestones__row strong { font-size: calc(40 * var(--u)); line-height: .94; letter-spacing: -.03em; }
+  .milestones__row .accent { color: var(--blue); }
+
+  /* TOE */
+  .toe { padding-top: calc(120 * var(--u)); padding-bottom: 64px; display: flex; flex-direction: column; gap: 40px; }
+  .toe__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
+  .toe__intro { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+  .toe__copy { width: 460px; font-size: 18.4px; line-height: 1.4; }
+  .toe__cta-m { display: none; }
+
+  /* Ways */
+  .ways { padding-top: calc(120 * var(--u)); padding-bottom: 64px; display: flex; flex-direction: column; gap: 48px; }
+  .ways__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 72px 24px; }
+  .wcard { display: flex; flex-direction: column; gap: 24px; }
+  .wcard__photo { display: block; aspect-ratio: 668 / 500; }
+  .wcard__photo { transition: box-shadow .3s ease, transform .3s ease; }
+  .wcard:hover .wcard__photo { box-shadow: 0 16px 40px rgba(17, 17, 17, .16); transform: translateY(-4px); }
+  .wcard__photo img { transition: transform .5s ease; }
+  .wcard__photo:hover img { transform: scale(1.03); }
+  .wcard__body { display: flex; gap: 24px; }
+  .wcard__tags { width: 130px; flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .wcard__copy { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+  .wcard__copy h3 { font-weight: 700; font-size: calc(50 * var(--u)); line-height: .94; letter-spacing: -.03em; }
+
+  /* Voices */
+  .voices { padding-top: calc(120 * var(--u)); padding-bottom: 64px; display: flex; flex-direction: column; gap: 48px; align-items: center; }
+  .voices > .display { align-self: stretch; }
+  .voices__track { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 48px) / 3); gap: 24px; width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .voices__track::-webkit-scrollbar { display: none; }
+  .qcard { scroll-snap-align: start; background: var(--bg); color: var(--fg); border-radius: 24px; padding: 32px; height: 520px; display: flex; flex-direction: column; justify-content: space-between; }
+  .qcard__mark { display: block; font-family: var(--serif); font-weight: 700; font-size: 108px; line-height: .7; height: 60px; overflow: hidden; }
+  .qcard__quote { font-size: 26px; line-height: 1.25; letter-spacing: -.01em; }
+  .qcard__name { font-family: var(--mono); font-size: 12px; letter-spacing: .03em; text-transform: uppercase; }
+  .qcard__role { font-size: 12.9px; margin-top: 2px; }
+  .voices__controls { display: flex; gap: 8px; }
+
+  /* Join */
+  .join { padding-top: calc(120 * var(--u)); padding-bottom: 64px; }
+  .join__block { position: relative; background: var(--ink); color: var(--white); border-radius: 32px; height: calc(760 * var(--u)); min-height: 560px; overflow: hidden; display: flex; justify-content: center; }
+  .join__copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 32px; padding-top: calc(96 * var(--u)); text-align: center; }
+  .join__title { font-weight: 700; font-size: calc(78 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
+  .join__loop { width: 70px; height: 130px; }
+  .join__text { font-size: 15.6px; line-height: 1.45; letter-spacing: -.01em; }
+  .join__p { box-shadow: 0 12px 30px rgba(0, 0, 0, .25); }
+  .join__p--crowd { left: calc(-102 * var(--u)); top: calc(461 * var(--u)); width: calc(380 * var(--u)); height: calc(300 * var(--u)); }
+  .join__p--chairs { right: calc(-58 * var(--u)); top: calc(385 * var(--u)); width: calc(300 * var(--u)); height: calc(360 * var(--u)); }
+
+  /* Events */
+  .events { padding-top: calc(120 * var(--u)); padding-bottom: 80px; display: flex; flex-direction: column; gap: 40px; }
+  .events__body { display: flex; gap: 40px; }
+  .events__label { width: calc(330 * var(--u)); flex: none; color: var(--ink); font-size: 14px; }
+  .events__list { flex: 1; border-top: 1px solid var(--ink); }
+  .erow { display: flex; align-items: center; gap: 32px; padding: 32px 0; border-bottom: 1px solid var(--ink); }
+  .erow__photo { width: 220px; height: 150px; border-radius: 12px; flex: none; }
+  .erow__copy { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .erow__copy .mono { font-size: 12px; }
+  .erow__copy h3 { font-weight: 700; font-size: calc(28 * var(--u)); line-height: 1.2; letter-spacing: -.01em; text-transform: uppercase; }
+  .erow__where { font-size: 13.8px; }
+
+  @media (max-width: 1100px) and (min-width: 761px) {
+    .bcard { width: 250px; }
+    .bcard__photo { height: 240px; }
+    .builders__row { min-height: 0; height: auto; flex-wrap: wrap; justify-content: center; gap: 32px; }
+    .toe__copy { width: auto; max-width: 360px; font-size: 16px; }
+    .wcard__body { flex-direction: column; }
+    .wcard__tags { width: auto; flex-direction: row; flex-wrap: wrap; }
+    .qcard { height: 440px; }
+    .qcard__quote { font-size: 21px; }
+    .about__copy { flex: 1; }
+  }
+
+  @media (max-width: 760px) {
+    .hero { padding-top: 8px; }
+    .hero__line1 { font-size: calc(76 * var(--u)); line-height: .96; white-space: normal; width: 6ch; }
+    .hero__line2 { font-size: calc(105 * var(--u)); white-space: normal; width: 5ch; }
+    .hero__collage { height: auto; display: flex; flex-direction: column; }
+    .hero__squiggle--d { display: none; }
+    .hero__squiggle--m { display: block; left: -60px; top: 60px; width: 520px; height: 300px; max-width: none; }
+    .hero__p--voiddeck { left: -6px; top: 38px; width: 200px; height: 250px; padding: 8px; --r: 5deg; }
+    .hero__p--corridor { left: 181px; top: 70px; width: 180px; height: 220px; padding: 8px; --r: -6deg; }
+    .hero__p--kopi { display: none; }
+    .hero__sticker { left: 239px; top: 9px; width: 96px; height: 96px; gap: 0; }
+    .hero__sticker strong { font-size: 17px; }
+    .hero__sticker span { font-size: 10px; }
+    .hero__intro { position: relative; top: auto; margin-top: 380px; gap: 24px; }
+    .hero__intro p { width: auto; min-width: 0; }
+    .hero__ctas { flex-direction: column; gap: 16px; }
+    .hero__collage::before { content: ''; height: 0; }
+
+    .about { padding-top: 56px; gap: 56px; }
+    .about__row { flex-direction: column; gap: 16px; }
+    .about__label { width: auto; }
+    .about__text { font-size: 18px; line-height: 1.35; }
+    .builders { gap: 24px; }
+    .builders__title { white-space: normal; flex-wrap: wrap; gap: 0 8px; }
+    .builders__title .count { font-size: inherit; color: inherit; letter-spacing: inherit; }
+    .builders__row { height: auto; min-height: 0; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; padding: 24px 16px 24px; margin: 0 -16px; scrollbar-width: none; }
+    .bcard { width: 200px; padding: 16px; gap: 8px; margin-top: calc(var(--y) * .4px); scroll-snap-align: center; }
+    .bcard__photo { height: 190px; }
+    .bcard__meta h3 { font-size: 16px; }
+    .bcard__quote { display: none; }
+
+    .milestones { padding-top: 40px; padding-bottom: 24px; }
+    .milestones__label { font-size: 14px; padding-bottom: 16px; }
+    .milestones__row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px 16px; padding-top: 24px; }
+    .milestones__row strong { font-size: 28px; }
+
+    .toe { padding-top: 56px; gap: 24px; }
+    .toe__head { flex-direction: column; align-items: stretch; gap: 16px; }
+    .toe__copy { width: auto; font-size: 15px; }
+    .toe__intro :global(.toe__cta-d) { display: none; }
+    .toe__cta-m { display: block; }
+
+    .ways { padding-top: 56px; gap: 24px; }
+    .ways__grid { grid-template-columns: 1fr; gap: 40px; }
+    .wcard { gap: 16px; }
+    .wcard__photo { aspect-ratio: 358 / 260; border-radius: 12px; }
+    .wcard__body { flex-direction: column; gap: 16px; }
+    .wcard__tags { width: auto; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+    .wcard__copy { gap: 16px; }
+    .wcard__copy h3 { font-size: 30px; }
+
+    .voices { padding-top: 56px; gap: 24px; }
+    .voices__track { grid-auto-columns: 100%; gap: 16px; }
+    .qcard { height: 340px; padding: 24px; border-radius: 20px; }
+    .qcard__quote { font-size: 20px; }
+    .qcard__mark { font-size: 80px; height: 44px; }
+
+    .join { padding-top: 56px; }
+    .join__block { height: auto; min-height: 0; border-radius: 24px; padding: 40px 24px 32px; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
+    .join__copy { display: contents; }
+    .join__title { order: 1; }
+    .join__title { font-size: 30px; }
+    .join__loop, .join__p--chairs { display: none; }
+    .join__p--crowd { position: relative; left: auto; top: auto; width: 240px; height: 170px; padding: 8px; --r: -4deg; order: 2; }
+    .join__copy > :global(.cta) { order: 4; position: relative; z-index: 2; }
+    .join__text { order: 3; }
+
+    .events { padding-top: 56px; padding-bottom: 24px; gap: 24px; }
+    .events__body { flex-direction: column; gap: 16px; }
+    .events__label { width: auto; font-size: 12px; }
+    .erow { flex-wrap: wrap; gap: 16px; padding: 24px 0; }
+    .erow__photo { width: 100px; height: 80px; }
+    .erow__copy { min-width: 0; flex-basis: calc(100% - 114px); }
+    .erow__copy h3 { font-size: 16px; }
+  }
+</style>
