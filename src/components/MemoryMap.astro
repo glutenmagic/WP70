@@ -332,7 +332,7 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
   .mmap--full .pin.is-selected { width: 96px; height: 96px; }
 
   .chip {
-    display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px; border-radius: 999px; border: 0; background: var(--white);
+    display: inline-flex; align-items: center; gap: 8px; padding: 16px 24px; border-radius: 999px; border: 0; background: var(--white);
     font-weight: 700; font-size: 12px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; color: var(--ink);
     transition: background .2s, color .2s;
   }
@@ -347,14 +347,14 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
   .mmap__chips { position: absolute; left: 32px; top: 32px; display: flex; gap: 8px; flex-wrap: wrap; }
   .mcard {
     position: absolute; left: calc(918 * var(--u)); top: calc(124 * var(--u)); width: 380px; transform: rotate(3deg);
-    background: var(--white); border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 14px;
+    background: var(--white); border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 16px;
     box-shadow: 0 10px 30px rgba(26, 13, 0, .1);
   }
   .mcard__photo { height: 230px; border-radius: 14px; overflow: hidden; }
   .mcard__photo img, .panel__photo img { width: 100%; height: 100%; object-fit: cover; }
   .mcard__title { font-weight: 700; font-size: 28px; line-height: .9; letter-spacing: -.01em; text-transform: uppercase; }
   .mcard__story { font-size: 13.8px; line-height: 1.45; letter-spacing: -.01em; }
-  .mcard__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .mcard__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .arrow-btn { width: 40px; height: 40px; border-radius: 999px; background: var(--ink); display: inline-flex; align-items: center; justify-content: center; flex: none; }
   .arrow-btn img { width: 16px; height: 16px; transition: transform .2s; }
   .arrow-btn:hover img { transform: translate(2px, -2px); }
@@ -363,19 +363,19 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
   @keyframes swap { from { opacity: .3; } to { opacity: 1; } }
 
   /* ---- full (Through Our Eyes) ---- */
-  .mmap__filterbar { display: flex; gap: 10px; flex-wrap: wrap; padding-bottom: 24px; }
+  .mmap__filterbar { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 24px; }
   .mmap__topbar { display: none; }
   .mmap__mchips { display: none; }
   .mmap__ward-chip { position: absolute; left: calc(300 * var(--u)); top: 40px; background: var(--ink); color: var(--white); border-radius: 999px; padding: 16px 24px; font-weight: 700; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
   .mmap__topbar .mmap__ward-chip { position: static; }
   .panel {
     position: absolute; right: 28px; top: 28px; width: 440px; max-height: calc(100% - 56px); overflow: auto;
-    background: var(--white); border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 18px;
+    background: var(--white); border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 16px;
   }
   .panel__grab, .panel__count-m { display: none; }
-  .panel__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .panel__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .panel__ward { font-weight: 700; font-size: 36px; line-height: .9; letter-spacing: -.01em; text-transform: uppercase; }
-  .panel__body, .panel__copy { display: flex; flex-direction: column; gap: 18px; }
+  .panel__body, .panel__copy { display: flex; flex-direction: column; gap: 16px; }
   .panel__photo { height: 240px; border-radius: 16px; overflow: hidden; }
   .panel__title { font-weight: 700; font-size: 26px; line-height: .9; letter-spacing: -.01em; text-transform: uppercase; }
   .panel__story { font-size: 14.7px; line-height: 1.45; letter-spacing: -.01em; }
@@ -398,7 +398,7 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
     .mcard__photo { height: 180px; }
     .panel { width: 360px; }
     .panel__photo { height: 180px; }
-    .mmap__scrubber { gap: 14px; }
+    .mmap__scrubber { gap: 16px; }
   }
 
   @media (max-width: 760px) {
@@ -415,17 +415,18 @@ const config = { variant, initialWard: initialWard ?? null, wardNames: Object.fr
     .mmap__topbar { display: flex; position: absolute; left: 0; right: 0; top: 0; padding: 16px; justify-content: space-between; align-items: center; z-index: 3; }
     .mmap__topbar .icon-btn { width: 44px; height: 44px; }
     .mmap__topbar .icon-btn img { width: 18px; height: 18px; }
-    .mmap__topbar .mmap__ward-chip { font-size: 12px; padding: 16px 16px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
-    .mmap__mchips { display: flex; position: absolute; left: 16px; right: 0; top: 76px; gap: 6px; overflow-x: auto; scrollbar-width: none; z-index: 3; padding-right: 16px; }
+    .mmap__topbar .mmap__ward-chip { font-size: 12px; height: 44px; line-height: 44px; padding: 0 16px; max-width: 232px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mmap__topbar .mmap__list { background: var(--ink); }
+    .mmap__mchips { display: flex; position: absolute; left: 16px; right: 0; top: 76px; gap: 8px; overflow-x: auto; scrollbar-width: none; z-index: 3; padding-right: 16px; }
     .mmap__mchips .chip { padding: 8px 16px; font-size: 11px; }
     .mmap__ward-chip:not(.mmap__topbar *) { display: none; }
     .mmap__scrubber { display: none; }
-    .panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 60%; border-radius: 28px 28px 0 0; padding: 16px 24px 32px; gap: 14px; }
+    .panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 60%; border-radius: 28px 28px 0 0; padding: 16px 24px 32px; gap: 16px; }
     .panel__grab { display: block; width: 44px; height: 5px; border-radius: 9px; background: var(--ink); margin: 0 auto; flex: none; }
     .panel__ward { font-size: 26px; letter-spacing: -.03em; }
     .panel__count-m { display: block; }
     .panel__back { display: none; }
-    .panel__body { flex-direction: row; gap: 14px; }
+    .panel__body { flex-direction: row; gap: 16px; }
     .panel__photo { width: 110px; height: 130px; border-radius: 12px; flex: none; }
     .panel__copy { gap: 8px; min-width: 0; }
     .panel__copy .tag { font-size: 10px; padding: 4px 8px; }

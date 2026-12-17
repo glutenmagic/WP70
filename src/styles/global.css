@@ -83,11 +83,11 @@ button { cursor: pointer; }
 .tag--sun { background: var(--sun); }
 .tag--blue { background: var(--blue-soft); }
 .tag--ink { background: var(--ink); color: var(--white); }
-.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---------- CTA pills ----------
    One pill with the arrow inside it, on every screen size. */
-.cta { display: inline-flex; align-items: center; gap: 5px; --cta-h: 56px; --cta-bg: var(--blue); --cta-fg: var(--white); --cta-fs: 15px; }
+.cta { display: inline-flex; align-items: center; gap: 4px; --cta-h: 56px; --cta-bg: var(--blue); --cta-fg: var(--white); --cta-fs: 15px; }
 .cta__pill {
   display: inline-flex; align-items: center; justify-content: center;
   height: var(--cta-h); border-radius: 999px; background: var(--cta-bg); color: var(--cta-fg);

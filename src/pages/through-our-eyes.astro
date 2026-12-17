@@ -41,8 +41,8 @@ const tone = (y: number) => (y % 3 === 0 ? 'tag--sun' : y % 3 === 1 ? 'tag--blue
   .thead__intro { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
   .thead__intro p { width: 480px; font-weight: 500; font-size: 20.2px; line-height: 1.35; letter-spacing: -.01em; }
   .latest { padding-top: calc(120 * var(--u)); padding-bottom: 80px; display: flex; flex-direction: column; gap: 40px; }
-  .latest__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
-  .latest__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 20px; }
+  .latest__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+  .latest__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 24px; }
   .lcard { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 40px; }
   .lcard__photo { display: block; aspect-ratio: 440 / 316.8; }
   .lcard__photo img { transition: transform .5s; }

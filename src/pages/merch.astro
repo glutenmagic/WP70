@@ -114,12 +114,12 @@ const info = [
 </script>
 
 <style>
-  .mhead { padding-top: 40px; padding-bottom: 32px; display: flex; flex-direction: column; gap: 28px; }
+  .mhead { padding-top: 40px; padding-bottom: 32px; display: flex; flex-direction: column; gap: 32px; }
   .mhead__row { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
   .mhead__title { font-weight: 700; font-size: calc(206 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
-  .mhead__intro { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; width: 480px; }
+  .mhead__intro { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; width: 480px; }
   .mhead__intro p { font-weight: 500; font-size: calc(20.2 * var(--u)); line-height: 1.35; letter-spacing: -.01em; }
-  .mfilter { display: flex; gap: 10px; flex-wrap: wrap; }
+  .mfilter { display: flex; gap: 8px; flex-wrap: wrap; }
   .echip { border: 1px solid var(--ink); background: var(--white); border-radius: 999px; padding: 16px 24px; font-weight: 700; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; transition: background .2s, color .2s; }
   .echip[aria-pressed="true"] { background: var(--ink); color: var(--white); }
   .echip:hover:not([aria-pressed="true"]) { background: var(--paper-deep); }
@@ -137,23 +137,23 @@ const info = [
   .bundle__b { left: calc(355 * var(--u)); top: calc(182 * var(--u)); width: calc(240 * var(--u)); height: calc(240 * var(--u)); }
 
   .products { padding-top: calc(80 * var(--u)); padding-bottom: 40px; display: flex; flex-direction: column; gap: 40px; }
-  .products__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+  .products__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
   .products__head .mono { font-size: 12px; }
-  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 48px 20px; }
-  .product { display: flex; flex-direction: column; gap: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 48px 24px; }
+  .product { display: flex; flex-direction: column; gap: 16px; }
   .product__img { position: relative; aspect-ratio: 325 / 373.75; border-radius: 20px; padding: 24px; transition: transform .25s; }
   .product:hover .product__img { transform: rotate(-1.5deg); }
   .product__img .photo { width: 100%; height: 100%; border-radius: 12px; }
   .product__tag { position: absolute; left: 30px; top: 30px; }
   .product__add { position: absolute; right: 20px; bottom: 20px; width: 44px; height: 44px; background: var(--white); border: 0; }
-  .product__meta { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; text-transform: uppercase; }
-  .product__meta div { display: flex; flex-direction: column; gap: 2px; }
+  .product__meta { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; text-transform: uppercase; }
+  .product__meta div { display: flex; flex-direction: column; gap: 4px; }
   .product__meta h3 { font-weight: 700; font-size: calc(20 * var(--u)); letter-spacing: -.01em; }
   .product__price { font-family: var(--mono); font-size: 13px; letter-spacing: .03em; white-space: nowrap; }
   .products__empty { font-size: 16px; }
 
-  .minfo { padding-top: calc(80 * var(--u)); padding-bottom: 64px; display: flex; gap: 20px; }
-  .minfo__card { flex: 1; border-radius: 24px; padding: 32px; display: flex; flex-direction: column; gap: 10px; }
+  .minfo { padding-top: calc(80 * var(--u)); padding-bottom: 64px; display: flex; gap: 24px; }
+  .minfo__card { flex: 1; border-radius: 24px; padding: 32px; display: flex; flex-direction: column; gap: 8px; }
   .minfo__card h3 { font-weight: 700; font-size: calc(31 * var(--u)); letter-spacing: -.01em; text-transform: uppercase; }
   .minfo__card p { font-size: 14.7px; line-height: 1.45; }
 
@@ -170,14 +170,14 @@ const info = [
     .bundle__b { left: 330px; top: 160px; width: 220px; height: 220px; }
   }
   @media (max-width: 760px) {
-    .mhead { padding-top: 8px; padding-bottom: 24px; gap: 20px; }
+    .mhead { padding-top: 8px; padding-bottom: 24px; gap: 24px; }
     .mhead__row { flex-direction: column; align-items: flex-start; gap: 16px; }
     .mhead__title { font-size: calc(98 * var(--u)); }
-    .mhead__intro { width: auto; gap: 14px; }
+    .mhead__intro { width: auto; gap: 16px; }
     .mhead__intro p { font-size: 16px; }
     .mfilter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); }
     .echip { padding: 16px 16px; font-size: 12px; }
-    .bundle__block { flex-direction: column; align-items: stretch; padding: 24px 24px; gap: 12px; border-radius: 24px; }
+    .bundle__block { flex-direction: column; align-items: stretch; padding: 24px 24px; gap: 16px; border-radius: 24px; }
     .bundle__copy { gap: 16px; }
     .bundle__title { font-size: 34px; }
     .bundle__copy > p { font-size: 15px; }
@@ -185,10 +185,10 @@ const info = [
     .bundle__collage { width: 100%; height: 280px; }
     .bundle__a { left: 0; top: 16px; width: 62%; height: auto; aspect-ratio: 1; padding: 8px; }
     .bundle__b { left: auto; right: 0; top: 110px; width: 42%; height: auto; aspect-ratio: 1; padding: 8px; }
-    .products { padding-top: 48px; gap: 20px; }
+    .products { padding-top: 48px; gap: 24px; }
     .products__head { flex-direction: column; align-items: flex-start; gap: 8px; }
-    .grid { grid-template-columns: 1fr 1fr; gap: 28px 12px; }
-    .product { gap: 10px; }
+    .grid { grid-template-columns: 1fr 1fr; gap: 32px 16px; }
+    .product { gap: 8px; }
     .product__img { padding: 16px; border-radius: 16px; }
     .product__img .photo { border-radius: 8px; }
     .product__tag { left: 16px; top: 16px; font-size: 9px; padding: 4px 8px; }
@@ -197,9 +197,9 @@ const info = [
     .product__meta h3 { font-size: 15px; }
     .product__meta .mono { font-size: 9px; }
     .product__price { font-size: 11px; }
-    .minfo { flex-direction: column; padding-top: 48px; gap: 12px; padding-bottom: 40px; }
+    .minfo { flex-direction: column; padding-top: 48px; gap: 16px; padding-bottom: 40px; }
     .minfo__card { padding: 24px; border-radius: 20px; }
     .minfo__card h3 { font-size: 22px; }
-    .cart-toast { border-radius: 20px; flex-direction: column; align-items: flex-start; gap: 10px; left: 16px; right: 16px; translate: none; padding: 16px; }
+    .cart-toast { border-radius: 20px; flex-direction: column; align-items: flex-start; gap: 8px; left: 16px; right: 16px; translate: none; padding: 16px; }
   }
 </style>

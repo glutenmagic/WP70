@@ -116,9 +116,9 @@ const faqs = [
 <style>
   .ehead { padding-top: 40px; padding-bottom: 24px; display: flex; flex-direction: column; gap: 32px; }
   .ehead__title { font-weight: 700; font-size: calc(338 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
-  .ehead__row { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+  .ehead__row { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
   .ehead__row p { max-width: 620px; font-weight: 500; font-size: calc(23.9 * var(--u)); line-height: 1.3; letter-spacing: -.01em; }
-  .efilter { display: flex; gap: 10px; flex-wrap: wrap; padding-bottom: 40px; }
+  .efilter { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 40px; }
   .echip { border: 1px solid var(--ink); background: var(--white); border-radius: 999px; padding: 16px 24px; font-weight: 700; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; transition: background .2s, color .2s; }
   .echip[aria-pressed="true"] { background: var(--ink); color: var(--white); }
   .echip:hover:not([aria-pressed="true"]) { background: var(--paper-deep); }
@@ -140,16 +140,16 @@ const faqs = [
   .sgroup__rows { flex: 1; border-top: 1px solid var(--ink); }
   .srow { display: flex; align-items: center; gap: 32px; padding: 32px 0; border-bottom: 1px solid var(--ink); }
   .srow__photo { width: 220px; height: 150px; border-radius: 12px; flex: none; }
-  .srow__copy { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .srow__copy { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .srow__copy .mono { font-size: 12px; }
   .srow__copy h3 { font-weight: 700; font-size: calc(31 * var(--u)); line-height: .9; letter-spacing: -.01em; text-transform: uppercase; }
   .srow__where { font-size: 13.8px; }
 
   .themes { padding-top: calc(104 * var(--u)); padding-bottom: 40px; display: flex; flex-direction: column; gap: 40px; }
-  .themes__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+  .themes__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
   .themes__head p { font-size: 16.6px; line-height: 1.4; }
-  .themes__cards { display: flex; gap: 20px; }
-  .theme { flex: 1; background: var(--bg); border-radius: 28px; padding: 32px; display: flex; flex-direction: column; gap: 20px; }
+  .themes__cards { display: flex; gap: 24px; }
+  .theme { flex: 1; background: var(--bg); border-radius: 28px; padding: 32px; display: flex; flex-direction: column; gap: 24px; }
   .theme__photo { height: calc(360 * var(--u)); min-height: 200px; border-radius: 18px; }
   .theme h3 { font-weight: 700; font-size: calc(50 * var(--u)); line-height: .94; letter-spacing: -.03em; }
   .theme > p { font-size: 16.6px; }
@@ -174,16 +174,16 @@ const faqs = [
     .featured__actions { flex-wrap: wrap; }
     .featured__photo { left: 20px; right: 20px; top: auto; bottom: 30px; width: auto; height: 240px; padding: 8px; }
     .schedule { padding-top: 56px; gap: 24px; }
-    .sgroup { flex-direction: column; gap: 12px; }
+    .sgroup { flex-direction: column; gap: 16px; }
     .sgroup__label { width: auto; }
-    .srow { flex-wrap: wrap; gap: 14px; padding: 24px 0; }
+    .srow { flex-wrap: wrap; gap: 16px; padding: 24px 0; }
     .srow__photo { width: 100px; height: 80px; }
     .srow__copy { flex-basis: calc(100% - 114px); }
     .srow__copy h3 { font-size: 18px; }
-    .themes { padding-top: 56px; gap: 20px; }
+    .themes { padding-top: 56px; gap: 24px; }
     .themes__head { flex-direction: column; align-items: flex-start; }
     .themes__cards { flex-direction: column; }
-    .theme { padding: 16px; border-radius: 20px; gap: 14px; }
+    .theme { padding: 16px; border-radius: 20px; gap: 16px; }
     .theme__photo { height: 200px; }
     .theme h3 { font-size: 30px; }
     .theme > p { font-size: 14px; }

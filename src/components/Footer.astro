@@ -53,13 +53,13 @@ import Cta from './Cta.astro';
   .footer { padding: var(--gutter); }
   .footer__panel { background: var(--sun); border-radius: 32px; padding: 40px 40px 32px; overflow: hidden; }
   .footer__top { display: flex; justify-content: space-between; gap: 40px; }
-  .footer__card { background: var(--paper); border-radius: 24px; padding: 32px; width: min(560px, 48%); display: flex; flex-direction: column; gap: 20px; flex: none; }
+  .footer__card { background: var(--paper); border-radius: 24px; padding: 32px; width: min(560px, 48%); display: flex; flex-direction: column; gap: 24px; flex: none; }
   .footer__title { font-weight: 700; font-size: 36px; line-height: .9; letter-spacing: -.01em; text-transform: uppercase; }
   .footer__lede { font-size: 14.7px; line-height: 1.45; }
   .footer__form { display: flex; gap: 8px; align-items: center; }
   .footer__form .input { flex: 1; min-width: 0; }
   .footer__cols { display: flex; gap: calc(72 * var(--u)); }
-  .footer__col { display: flex; flex-direction: column; gap: 10px; white-space: nowrap; }
+  .footer__col { display: flex; flex-direction: column; gap: 8px; white-space: nowrap; }
   .footer__col h3 { font-weight: 700; font-size: 17px; letter-spacing: .02em; text-transform: uppercase; }
   .footer__col a { font-size: 14.7px; letter-spacing: -.01em; width: fit-content; }
   .footer__col a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -76,15 +76,15 @@ import Cta from './Cta.astro';
   }
   @media (max-width: 760px) {
     .footer { padding: 72px 16px 16px; }
-    .footer__panel { border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 28px; }
-    .footer__top { flex-direction: column; gap: 28px; }
-    .footer__card { width: 100%; padding: 24px; border-radius: 18px; gap: 14px; }
+    .footer__panel { border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 32px; }
+    .footer__top { flex-direction: column; gap: 32px; }
+    .footer__card { width: 100%; padding: 24px; border-radius: 18px; gap: 16px; }
     .footer__title { font-size: 24px; }
     .footer__lede { display: none; }
-    .footer__form { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .footer__form { flex-direction: column; align-items: flex-start; gap: 16px; }
     .footer__form .input { width: 100%; height: 48px; padding: 0 24px; font-size: 13.8px; flex: none; }
-    .footer__cols { gap: 28px; }
-    .footer__col { gap: 6px; }
+    .footer__cols { gap: 32px; }
+    .footer__col { gap: 8px; }
     .footer__col h3 { font-size: 13px; }
     .footer__col a { font-size: 12.9px; }
     .footer__col--write, .footer__desk { display: none; }

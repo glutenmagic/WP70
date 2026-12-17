@@ -64,14 +64,14 @@ const menuLinks = [...navLinks, { href: '/volunteer', label: 'Volunteer' }];
   .nav__bar { display: flex; align-items: center; justify-content: space-between; height: 96px; }
   .nav__logo img { width: 48px; height: 48px; }
   .nav__word { display: none; font-weight: 700; font-size: 20px; letter-spacing: -.01em; }
-  .nav__links { display: flex; gap: calc(36 * var(--u)); }
+  .nav__links { display: flex; gap: calc(40 * var(--u)); }
   .nav__links a, .nav__volunteer {
     font-weight: 700; font-size: 14px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap;
     background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; padding-bottom: 4px;
     transition: background-size .25s ease;
   }
   .nav__links a:hover, .nav__volunteer:hover, .nav__links a[aria-current], .nav__volunteer[aria-current] { background-size: 100% 2px; }
-  .nav__actions { display: flex; align-items: center; gap: 12px; }
+  .nav__actions { display: flex; align-items: center; gap: 16px; }
   .nav__menu-btn { display: none; width: 40px; height: 40px; border-radius: 999px; border: 0; background: var(--ink); align-items: center; justify-content: center; }
   .nav__menu-btn img { width: 17px; height: 17px; }
   .nav__menu-btn--white { background: var(--white); }
