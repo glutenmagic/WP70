@@ -22,7 +22,7 @@ const filters = [
   { id: 'dinner', label: 'Anniversary dinner' },
 ];
 const faqs = [
-  { q: 'When do tickets go on sale?', a: 'Ticket details will be announced here and in the WP70 dispatch. Sign up below to hear first.' },
+  { q: 'When do tickets go on sale?', a: 'Ticket details will be announced here and on our social channels. Follow us below to hear first.' },
   { q: 'Can I buy a whole table?', a: 'Yes. Tables of ten will be available for branches, volunteer teams and families. Details come with the ticket release.' },
   { q: 'Is there a dress code?', a: 'Smart casual. Party blue is very welcome but never required.' },
   { q: 'Can I bring my kids?', a: 'Of course. Children are welcome and there will be a quieter corner for little ones.' },
@@ -49,7 +49,7 @@ const faqs = [
         <h2 class="featured__title">Seventy years<br />at one table</h2>
         <p>A night for volunteers, members and friends, old and new. Dinner, a short programme and a lot of familiar faces.</p>
         <div class="featured__actions">
-          <Cta href="#dispatch-email" label="Get tickets" tone="ink" size="lg" split />
+          <Cta href="mailto:hello@wp70.sg?subject=Anniversary%20dinner%20tickets" label="Get tickets" tone="ink" size="lg" split />
           <a href="#schedule" class="featured__link">Programme</a>
           <a href="#faqs" class="featured__link">FAQs</a>
         </div>
@@ -72,7 +72,7 @@ const faqs = [
                 <h3>{r.title}</h3>
                 <p class="srow__where">{r.where}</p>
               </div>
-              <Cta href={r.href ?? '#dispatch-email'} label={r.cta} size="md" split />
+              <Cta href={r.href ?? `mailto:hello@wp70.sg?subject=${encodeURIComponent(r.title)}`} label={r.cta} size="md" split />
             </li>
           ))}
         </ul>
