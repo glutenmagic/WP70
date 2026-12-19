@@ -113,6 +113,9 @@ main:focus { outline: none; box-shadow: none; }
 @media (max-width: 760px) {
   .cta { --cta-h: 48px !important; --cta-fs: 13px !important; }
   .cta__pill { padding: 0 24px; }
+  /* Phones: every CTA fills the width of whatever holds it (Jeremy, Dec 2026). The nav keeps its compact pill. */
+  .cta:not(.nav .cta) { display: flex; width: 100%; flex: 1 1 100%; }
+  .cta:not(.nav .cta) .cta__pill { width: 100%; }
 }
 
 .round-btn {
