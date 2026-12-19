@@ -54,7 +54,30 @@ const events = [
       <div class="polaroid hero__p hero__p--voiddeck" style="--r:-4deg"><img src="/img/voiddeck.jpg" alt="Volunteers chatting with residents at a void deck table" /></div>
       <div class="polaroid hero__p hero__p--corridor" style="--r:6deg"><img src="/img/corridor.jpg" alt="An auntie tending plants along an HDB corridor" /></div>
       <div class="polaroid hero__p hero__p--kopi" style="--r:-7deg"><img src="/img/kopi.jpg" alt="Kopi and kaya toast on a marble kopitiam table" /></div>
-      <div class="hero__sticker"><span>Since</span><strong>1957</strong></div>
+      <div class="hero__sticker">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Since 1957">
+          <defs>
+            <filter id="stampGrain" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
+              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.75" result="a"/>
+              <feComposite in="SourceGraphic" in2="a" operator="in"/>
+            </filter>
+            <path id="stampRing" d="M100,100 m-69,0 a69,69 0 1,1 138,0 a69,69 0 1,1 -138,0"/>
+          </defs>
+          <circle cx="100" cy="100" r="97" fill="#ffbd59"/>
+          <g filter="url(#stampGrain)" fill="#111" stroke="#111">
+            <circle cx="100" cy="100" r="90" fill="none" stroke-width="4"/>
+            <circle cx="100" cy="100" r="84" fill="none" stroke-width="1.5"/>
+            <circle cx="100" cy="100" r="55" fill="none" stroke-width="1.5"/>
+            <text stroke="none" font-family="Roboto Mono, monospace" font-weight="500" font-size="13.5" textLength="425" lengthAdjust="spacing">
+              <textPath href="#stampRing" startOffset="0">SEVENTY YEARS ★ STILL BUILDING ★</textPath>
+            </text>
+            <text stroke="none" x="100" y="84" text-anchor="middle" font-family="Roboto Mono, monospace" font-weight="500" font-size="12" letter-spacing="2.5">SINCE</text>
+            <text stroke="none" x="100" y="121" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="700" font-size="38" letter-spacing="-1">1957</text>
+            <path stroke="none" d="M72 132 h56 v2 h-56z"/>
+          </g>
+        </svg>
+      </div>
     </div>
   </section>
 
@@ -213,13 +236,12 @@ const events = [
   .hero__p--voiddeck { left: calc(616 * var(--u)); top: calc(26 * var(--u)); width: calc(380 * var(--u)); height: calc(470 * var(--u)); }
   .hero__p--corridor { left: calc(938 * var(--u)); top: calc(126 * var(--u)); width: calc(330 * var(--u)); height: calc(400 * var(--u)); animation-delay: -1.2s; }
   .hero__p--kopi { left: calc(1043 * var(--u)); top: calc(21 * var(--u)); width: calc(300 * var(--u)); height: calc(240 * var(--u)); animation-delay: -2.4s; }
+  /* Rubber-stamp roundel: ink rings and lettering with a printed grain (SVG filter) */
   .hero__sticker {
     position: absolute; left: calc(863 * var(--u)); top: calc(444 * var(--u)); width: calc(150 * var(--u)); height: calc(150 * var(--u));
-    border-radius: 999px; background: var(--sun); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    transform: rotate(12deg); z-index: 3;
+    transform: rotate(-12deg); z-index: 3; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .18));
   }
-  .hero__sticker strong { font-size: calc(26 * var(--u)); line-height: .85; letter-spacing: -.01em; }
-  .hero__sticker span { font-family: var(--mono); font-size: calc(12 * var(--u)); letter-spacing: .03em; text-transform: uppercase; }
+  .hero__sticker svg { display: block; width: 100%; height: 100%; }
   @keyframes float { 50% { translate: 0 -8px; } }
   @media (prefers-reduced-motion: reduce) { .hero__p { animation: none; } }
 
@@ -329,9 +351,7 @@ const events = [
     .hero__p--voiddeck { left: -6px; top: 38px; width: 200px; height: 250px; padding: 8px; --r: 5deg; }
     .hero__p--corridor { left: 181px; top: 70px; width: 180px; height: 220px; padding: 8px; --r: -6deg; }
     .hero__p--kopi { display: none; }
-    .hero__sticker { left: 239px; top: 9px; width: 96px; height: 96px; gap: 0; }
-    .hero__sticker strong { font-size: 17px; }
-    .hero__sticker span { font-size: 10px; }
+    .hero__sticker { left: 239px; top: 9px; width: 104px; height: 104px; }
     .hero__intro { position: relative; top: auto; margin-top: 380px; gap: 24px; }
     .hero__intro p { width: auto; min-width: 0; }
     .hero__ctas { flex-direction: column; gap: 16px; }
