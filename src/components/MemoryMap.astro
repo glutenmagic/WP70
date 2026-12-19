@@ -122,7 +122,6 @@ const uid = `mmap-${variant}`;
         <button type="button" class="icon-btn" data-zoom-step="-1" aria-label="Zoom out"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
         <button type="button" class="icon-btn" data-zoom-fit aria-label="Fit the whole map in view"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
-      <p class="mmap__toast" data-toast aria-hidden="true">Hold Ctrl (⌘ on Mac) and scroll to zoom the map</p>
       <div class="mmap__legend" data-cover aria-hidden="true">
         <span class="mono">Memories</span>
         <span><i style="background:#f6e7dd"></i>1–20</span><span><i style="background:#fcddb2"></i>21–50</span><span><i style="background:#ffc977"></i>51–150</span><span><i style="background:#f2a93b"></i>150+</span>
@@ -249,8 +248,7 @@ const uid = `mmap-${variant}`;
     };
 
     // ---- drag, scroll and pinch to explore ----
-    // Mouse: drag to pan, scroll to zoom (on Home, Ctrl/⌘ + scroll or a trackpad pinch, so the page still scrolls).
-    // Touch: on Through Our Eyes, one finger pans and two fingers pinch; the Home teaser on phones stays a tap target.
+    // Mouse: drag to pan, scroll to zoom. Touch: one finger pans, two fingers pinch. Same on Home and Through Our Eyes.
     // Keyboard: the zoom buttons, and arrow keys or +/- while one of them has focus.
     let userView = false; // the visitor has moved the map, so resizes keep their view instead of refitting
     const W = () => stage.clientWidth || 1;
@@ -269,7 +267,6 @@ const uid = `mmap-${variant}`;
       const mx = base[0] + (px / W()) * base[2], my = base[1] + (py / stage.clientHeight) * base[3];
       return clamp([mx - (px / W()) * w, my - (py / stage.clientHeight) * h, w, h]);
     };
-    const canGesture = () => isFull || !mobile();
     const local = (e: { clientX: number; clientY: number }) => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     const onMap = (t: EventTarget | null) => t instanceof Element && !!t.closest('[data-svg]');
 
@@ -279,7 +276,7 @@ const uid = `mmap-${variant}`;
     let dragged = false;
     const begin = () => { start = { vb: vb.slice(), pts: [...ptrs.values()].map((p) => [p[0], p[1]] as [number, number]) }; };
     svg.addEventListener('pointerdown', (e) => {
-      if (!canGesture() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if ((e.pointerType === 'mouse' && e.button !== 0)) return;
       ptrs.set(e.pointerId, local(e) as [number, number]); dragged = false; cancelAnimationFrame(anim); begin();
     });
     svg.addEventListener('pointermove', (e) => {
@@ -311,12 +308,9 @@ const uid = `mmap-${variant}`;
     // A drag must not also count as a click on the ward under the pointer.
     svg.addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
 
-    const toast = root.querySelector<HTMLElement>('[data-toast]')!;
-    let toastT = 0;
     stage.addEventListener('wheel', (e) => {
-      if (!onMap(e.target) || !canGesture()) return;
+      if (!onMap(e.target)) return;
       const pinch = e.ctrlKey || e.metaKey; // trackpad pinches arrive as Ctrl + wheel
-      if (!isFull && !pinch) { toast.classList.add('is-on'); clearTimeout(toastT); toastT = window.setTimeout(() => toast.classList.remove('is-on'), 1400); return; }
       e.preventDefault(); cancelAnimationFrame(anim); userView = true;
       const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
       const [px, py] = local(e);
@@ -624,8 +618,6 @@ const uid = `mmap-${variant}`;
   .mmap__zoom { position: absolute; bottom: 32px; right: 448px; display: flex; flex-direction: column; gap: 8px; z-index: 2; }
   .mmap--full .mmap__zoom { bottom: 28px; right: 484px; }
   .mmap__zoom .icon-btn { width: 40px; height: 40px; color: var(--ink); box-shadow: 0 4px 16px rgba(26, 13, 0, .12); cursor: pointer; }
-  .mmap__toast { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; background: rgba(17, 17, 17, .85); color: var(--white); border-radius: 999px; padding: 16px 24px; font-size: 14px; font-weight: 600; pointer-events: none; opacity: 0; transition: opacity .2s ease; z-index: 4; white-space: nowrap; }
-  .mmap__toast.is-on { opacity: 1; }
   .mmap__hint { position: absolute; left: 32px; bottom: 32px; background: var(--white); border-radius: 999px; padding: 16px 24px; font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: .03em; text-transform: uppercase; }
 
   /* ---- full (Through Our Eyes) ---- */
@@ -649,8 +641,7 @@ const uid = `mmap-${variant}`;
 
   @media (max-width: 760px) {
     .mmap__stage { border-radius: 20px; height: auto; min-height: 0; aspect-ratio: 358 / 260; }
-    .mmap--teaser .panel, .mmap__chips, .mmap__hint, .mmap__legend, .mmap__zoom, .mmap__toast { display: none; }
-    .mmap--teaser .mmap__svg :global(svg) { touch-action: auto; cursor: pointer; }
+    .mmap--teaser .panel, .mmap__chips, .mmap__hint, .mmap__legend, .mmap__zoom { display: none; }
 
     .mmap--full .mmap__filterbar { display: none; }
     .mmap--full .mmap__stage-wrap { padding: 0; }
