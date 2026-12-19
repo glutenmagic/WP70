@@ -238,9 +238,9 @@ const steps = [
   .picker__map :global([data-ward]) { fill: var(--paper-deep); stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; transition: fill .2s; }
   .picker__map :global([data-ward]:hover) { fill: #fde0c8; }
   .picker__map :global([data-ward]) { outline: none; }
-  .picker__map :global(.ward-hover) { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; opacity: 0; transition: opacity .15s ease; }
+  .picker__map :global(.ward-hover) { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; opacity: 0; transition: opacity .15s ease; }
   .picker__map :global(.ward-hover.is-on) { opacity: 1; }
-  .picker__map :global([data-ward].is-active) { fill: var(--blue); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+  .picker__map :global([data-ward].is-active) { fill: var(--blue); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
   .picker__pin { position: absolute; transform: translate(-50%, calc(-100% + 9px)); display: flex; flex-direction: column; align-items: center; gap: 16px; pointer-events: none; }
   .picker__label { background: var(--ink); color: var(--white); border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 12px; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
   .picker__pin img { width: 18px; height: 18px; }
