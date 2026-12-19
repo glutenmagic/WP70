@@ -57,6 +57,11 @@ const steps = [
             <div class="map-grain" aria-hidden="true"></div>
             <div class="picker__pin" data-pin hidden><span class="picker__label" data-pin-label>Hougang</span><img src="/img/pin-dot.svg" alt="" width="18" height="18" /></div>
             <p class="picker__hint" data-pin-hint>Tap the map or choose a ward above</p>
+            <div class="picker__zoom" role="group" aria-label="Map zoom" data-zoom>
+              <button type="button" class="picker__zbtn" data-zoom-step="1" aria-label="Zoom in"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+              <button type="button" class="picker__zbtn" data-zoom-step="-1" aria-label="Zoom out"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+              <button type="button" class="picker__zbtn" data-zoom-fit aria-label="Fit the whole map in view"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
           </div>
         </div>
         <label class="consent">
@@ -79,6 +84,7 @@ const steps = [
 </Base>
 
 <script>
+  import { panZoom } from "../scripts/pan-zoom";
   const form = document.querySelector<HTMLFormElement>('[data-submit-form]')!;
   // Photos: previews + drag and drop
   const drop = form.querySelector<HTMLElement>('[data-drop]')!;
@@ -101,9 +107,20 @@ const steps = [
   const picker = form.querySelector<HTMLElement>('[data-picker]')!;
   const svg = picker.querySelector('svg')!;
   svg.removeAttribute('width'); svg.removeAttribute('height');
-  svg.setAttribute('viewBox', '-20 -20 1000 646');
-  svg.setAttribute('preserveAspectRatio', 'xMinYMin slice');
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
   const pin = picker.querySelector<HTMLElement>('[data-pin]')!;
+  // The pin is kept in map units, so it stays on its spot while the map is dragged or zoomed.
+  let pinAt: [number, number] | null = null;
+  const placePin = () => {
+    if (!pinAt) return;
+    const ctm = svg.getScreenCTM(); if (!ctm) return;
+    const pt = svg.createSVGPoint(); pt.x = pinAt[0]; pt.y = pinAt[1]; const s = pt.matrixTransform(ctm);
+    const r = picker.getBoundingClientRect(); const x = s.x - r.left, y = s.y - r.top;
+    pin.style.left = `${x}px`; pin.style.top = `${y}px`;
+    pin.style.visibility = x < 0 || y < 0 || x > r.width || y > r.height ? 'hidden' : '';
+  };
+  const land = (() => { const b = svg.querySelector<SVGGraphicsElement>('.map-coast__line')!.getBBox(); return { x: b.x, y: b.y, w: b.width, h: b.height }; })();
+  const view = panZoom({ stage: picker, svg, home: () => land, pad: () => (matchMedia('(max-width: 760px)').matches ? 16 : 24) + 14, controls: picker.querySelector('[data-zoom]'), onChange: placePin });
   const label = picker.querySelector<HTMLElement>('[data-pin-label]')!;
   const select = form.querySelector<HTMLSelectElement>('[data-ward-select]')!;
   const title = (w: string) => w.toLowerCase().replace(/(^|[\s-])\w/g, (m) => m.toUpperCase());
@@ -120,14 +137,29 @@ const steps = [
     });
   }
   const choose = (target: SVGPathElement, x?: number, y?: number) => {
-    const r = picker.getBoundingClientRect();
-    if (x === undefined || y === undefined) { const b = target.getBoundingClientRect(); x = b.left + b.width / 2; y = b.top + b.height / 2; }
+    if (x === undefined || y === undefined) {
+      // From the list: zoom to the ward and pin a point inside it.
+      const b = target.getBBox(); const m = Math.max(b.width, b.height) * 0.6;
+      const w = Math.max(b.width + m, land.w * 0.3), h = Math.max(b.height + m, land.h * 0.3);
+      view.focus({ x: b.x + b.width / 2 - w / 2, y: b.y + b.height / 2 - h / 2, w, h });
+      const pt = svg.createSVGPoint(); pinAt = [b.x + b.width / 2, b.y + b.height / 2]; pt.x = pinAt[0]; pt.y = pinAt[1];
+      if (!target.isPointInFill(pt)) {
+        let best = Infinity;
+        for (let i = 1; i < 16; i++) for (let j = 1; j < 16; j++) {
+          pt.x = b.x + (b.width * i) / 16; pt.y = b.y + (b.height * j) / 16;
+          const d = Math.hypot(pt.x - b.x - b.width / 2, pt.y - b.y - b.height / 2);
+          if (d < best && target.isPointInFill(pt)) { best = d; pinAt = [pt.x, pt.y]; }
+        }
+      }
+    } else {
+      const ctm = svg.getScreenCTM()!.inverse(); const pt = svg.createSVGPoint(); pt.x = x; pt.y = y;
+      const m = pt.matrixTransform(ctm); pinAt = [m.x, m.y];
+    }
     svg.querySelectorAll('.is-active').forEach((p) => p.classList.remove('is-active'));
     target.classList.add('is-active');
     target.parentNode!.appendChild(target); // keep its outline above its neighbours
     const h = target.parentNode!.querySelector('.ward-hover'); if (h) target.parentNode!.appendChild(h);
-    pin.hidden = false;
-    pin.style.left = `${x - r.left}px`; pin.style.top = `${y - r.top}px`;
+    pin.hidden = false; placePin();
     label.textContent = title(target.dataset.ward!);
     select.value = target.dataset.ward!;
     picker.querySelector<HTMLElement>('[data-pin-hint]')!.hidden = true;
@@ -140,7 +172,7 @@ const steps = [
   select.addEventListener('change', () => {
     const target = svg.querySelector<SVGPathElement>(`[data-ward="${CSS.escape(select.value)}"]`);
     if (target) choose(target);
-    else { pin.hidden = true; svg.querySelectorAll('.is-active').forEach((p) => p.classList.remove('is-active')); }
+    else { pin.hidden = true; pinAt = null; svg.querySelectorAll('.is-active').forEach((p) => p.classList.remove('is-active')); }
   });
 
   form.addEventListener('submit', (e) => {
@@ -220,6 +252,11 @@ const steps = [
   .consent input:focus-visible + .consent__box { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--white); }
   .sform__error { color: var(--red); font-weight: 600; font-size: 14px; }
   .picker__select { appearance: auto; }
+  .picker :global(svg) { cursor: grab; }
+  .picker.is-dragging :global(svg), .picker.is-dragging :global([data-ward]) { cursor: grabbing; }
+  .picker__zoom { position: absolute; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .picker__zbtn { width: 40px; height: 40px; border-radius: 999px; border: 0; background: var(--white); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 16px rgba(26, 13, 0, .12); transition: background .2s ease; }
+  .picker__zbtn:hover { background: var(--sun); }
   .sform__done h2:focus { outline: none; box-shadow: none; }
   .sform__done { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; padding: 40px 0; color: var(--ink); }
   .sform__done[hidden] { display: none; }
@@ -245,7 +282,8 @@ const steps = [
     .row { flex-direction: column; gap: 24px; }
     .drop { padding: 24px 16px; }
     .drop__title { font-size: 17px; }
-    .picker { height: 260px; }
+    .picker { height: 320px; }
+    .picker__zoom { flex-direction: row; top: 16px; bottom: auto; }
     .sform__done h2 { font-size: 34px; }
   }
 </style>
