@@ -117,6 +117,11 @@ const uid = `mmap-${variant}`;
         <p class="panel__empty" data-p="empty" hidden>No memories match these filters yet. <a href="/submit">Be the first to add one.</a></p>
         <p class="visually-hidden" role="status" data-p="status"></p>
       </aside>
+      <div class="mmap__zoom" data-cover role="group" aria-label="Map zoom" data-zoom>
+        <button type="button" class="icon-btn" data-zoom-step="1" aria-label="Zoom in"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <button type="button" class="icon-btn" data-zoom-step="-1" aria-label="Zoom out"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <button type="button" class="icon-btn" data-zoom-fit aria-label="Fit the whole map in view"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
       <div class="mmap__legend" data-cover aria-hidden="true">
         <span class="mono">Memories</span>
         <span><i style="background:#f6e7dd"></i>1–20</span><span><i style="background:#fcddb2"></i>21–50</span><span><i style="background:#ffc977"></i>51–150</span><span><i style="background:#f2a93b"></i>150+</span>
@@ -131,6 +136,7 @@ const uid = `mmap-${variant}`;
 
   const FULL: [number, number, number, number] = [0, -10, 1000, 666];
   const PAGE = 24;
+  const COAST_GLOW = 14; // half the 28px outer coastline ring in global.css
   const ease = (t: number) => 1 - Math.pow(1 - t, 3);
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
   const plural = (n: number) => `${n} ${n === 1 ? 'memory' : 'memories'}`;
@@ -201,18 +207,126 @@ const uid = `mmap-${variant}`;
       };
       anim = requestAnimationFrame(step);
     };
-    const targetFor = (ward: string | null) => {
-      const r = stage.getBoundingClientRect(); const aspect = r.width / r.height;
-      if (!isFull) {
-        if (mobile()) return [40, 80, 940, 940 / aspect];
-        const w = 1388; return [0, -153, w, w / aspect];
-      }
-      if (!ward) { const w = mobile() ? 900 : 1300; const h = w / aspect; return [mobile() ? 50 : 160, 323 - h / 2, w, h]; }
-      const p = wardPaths.get(ward); let cx = 500, cy = 323;
-      if (p) { const b = p.getBBox(); cx = b.x + b.width / 2; cy = b.y + b.height / 2; }
-      const w = mobile() ? 300 : 648; const h = w / aspect;
-      return mobile() ? [cx - w / 2, cy - h * 0.3, w, h] : [cx - w * 0.33, cy - h * 0.5, w, h];
+    // Fit a box of map units into the part of the stage that no overlay covers (chips, top bar,
+    // legend, scrubber, side panel or bottom sheet), so the whole island is always in view.
+    const landEl = svg.querySelector<SVGGraphicsElement>('.map-coast__line');
+    const landBox = (() => {
+      const b = landEl?.getBBox();
+      if (b && b.width) return { x: b.x, y: b.y, w: b.width, h: b.height };
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      wardPaths.forEach((p) => { const r = p.getBBox(); x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.width); y1 = Math.max(y1, r.y + r.height); });
+      return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    })();
+    const freeArea = () => {
+      const sr = stage.getBoundingClientRect(); const W = sr.width, H = sr.height;
+      let top = 0, bottom = 0, right = 0;
+      const rect = (sel: string) => { const el = root.querySelector<HTMLElement>(sel); const r = el?.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? r : null; };
+      for (const sel of ['.mmap__chips', '.mmap__topbar', '.mmap__mchips']) { const r = rect(sel); if (r) top = Math.max(top, r.bottom - sr.top); }
+      for (const sel of ['.mmap__legend', '.mmap__scrubber']) { const r = rect(sel); if (r) bottom = Math.max(bottom, sr.bottom - r.top); }
+      const pr = rect('[data-panel]');
+      if (pr) { if (pr.width < W * 0.7) right = Math.max(right, sr.right - pr.left); else bottom = Math.max(bottom, sr.bottom - pr.top); }
+      // Clear space between the outer coastline glow (14px past the coast) and any edge or overlay.
+      const pad = (mobile() ? 24 : 48) + COAST_GLOW;
+      const l = pad, t = top + pad, r = W - right - pad, b = H - bottom - pad;
+      // If overlays leave too little room, fall back to the whole stage rather than a sliver.
+      if (r - l < W * 0.2 || b - t < H * 0.2) return { W, H, l: pad, t: pad, w: W - 2 * pad, h: H - 2 * pad };
+      return { W, H, l, t, w: r - l, h: b - t };
     };
+    const fit = (box: { x: number; y: number; w: number; h: number }) => {
+      const f = freeArea(); if (!f.W || !f.H) return FULL.slice();
+      const s = Math.min(f.w / box.w, f.h / box.h); // screen px per map unit
+      const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+      return [cx - (f.l + f.w / 2) / s, cy - (f.t + f.h / 2) / s, f.W / s, f.H / s];
+    };
+    const targetFor = (ward: string | null) => {
+      const p = isFull && ward ? wardPaths.get(ward) : null;
+      if (!p) return fit(landBox);
+      // Zoom to the ward with room around it, but never closer than about a third of the island.
+      const b = p.getBBox(); const m = Math.max(b.width, b.height) * 0.6;
+      const w = Math.max(b.width + m, landBox.w * 0.3), h = Math.max(b.height + m, landBox.h * 0.3);
+      return fit({ x: b.x + b.width / 2 - w / 2, y: b.y + b.height / 2 - h / 2, w, h });
+    };
+
+    // ---- drag, scroll and pinch to explore ----
+    // Mouse: drag to pan, scroll to zoom. Touch: one finger pans, two fingers pinch. Same on Home and Through Our Eyes.
+    // Keyboard: the zoom buttons, and arrow keys or +/- while one of them has focus.
+    let userView = false; // the visitor has moved the map, so resizes keep their view instead of refitting
+    const W = () => stage.clientWidth || 1;
+    const limits = () => { const whole = fit(landBox)[2]; return { maxW: whole * 1.5, minW: landBox.w * 0.06 }; };
+    const clamp = (v: number[]) => {
+      const { maxW, minW } = limits(); const asp = v[3] / v[2];
+      let w = Math.min(maxW, Math.max(minW, v[2])); const h = w * asp;
+      const x = v[0] + (v[2] - w) / 2, y = v[1] + (v[3] - h) / 2;
+      // Keep the view's centre over the island, so it can't be dragged away and lost.
+      const cx = Math.min(landBox.x + landBox.w, Math.max(landBox.x, x + w / 2));
+      const cy = Math.min(landBox.y + landBox.h, Math.max(landBox.y, y + h / 2));
+      return [cx - w / 2, cy - h / 2, w, h];
+    };
+    const zoomAt = (factor: number, px: number, py: number, base = vb) => {
+      const w = base[2] * factor, h = base[3] * factor;
+      const mx = base[0] + (px / W()) * base[2], my = base[1] + (py / stage.clientHeight) * base[3];
+      return clamp([mx - (px / W()) * w, my - (py / stage.clientHeight) * h, w, h]);
+    };
+    const local = (e: { clientX: number; clientY: number }) => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    const onMap = (t: EventTarget | null) => t instanceof Element && !!t.closest('[data-svg]');
+
+    // Pointers: one pans, two pinch. A press that moves less than 6px is still a click on a ward.
+    const ptrs = new Map<number, [number, number]>();
+    let start: { vb: number[]; pts: [number, number][]; } | null = null;
+    let dragged = false;
+    const begin = () => { start = { vb: vb.slice(), pts: [...ptrs.values()].map((p) => [p[0], p[1]] as [number, number]) }; };
+    svg.addEventListener('pointerdown', (e) => {
+      if ((e.pointerType === 'mouse' && e.button !== 0)) return;
+      ptrs.set(e.pointerId, local(e) as [number, number]); dragged = false; cancelAnimationFrame(anim); begin();
+    });
+    svg.addEventListener('pointermove', (e) => {
+      if (!ptrs.has(e.pointerId) || !start) return;
+      ptrs.set(e.pointerId, local(e) as [number, number]);
+      const now = [...ptrs.values()]; const s0 = start.pts;
+      if (now.length === 1 && s0.length === 1) {
+        const dx = now[0][0] - s0[0][0], dy = now[0][1] - s0[0][1];
+        if (!dragged && Math.hypot(dx, dy) < 6) return;
+        if (!dragged) { svg.setPointerCapture(e.pointerId); root.classList.add('is-dragging'); }
+        dragged = true; userView = true;
+        const k = start.vb[2] / W();
+        setVB(clamp([start.vb[0] - dx * k, start.vb[1] - dy * k, start.vb[2], start.vb[3]]));
+      } else if (now.length >= 2 && s0.length >= 2) {
+        const [a, b] = now, [a0, b0] = s0;
+        const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, d0 = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]) || 1;
+        const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, mx0 = (a0[0] + b0[0]) / 2, my0 = (a0[1] + b0[1]) / 2;
+        const z = zoomAt(d0 / d, mx0, my0, start.vb); const k = z[2] / W();
+        dragged = true; userView = true;
+        setVB(clamp([z[0] - (mx - mx0) * k, z[1] - (my - my0) * k, z[2], z[3]]));
+      }
+    });
+    const end = (e: PointerEvent) => {
+      if (!ptrs.delete(e.pointerId)) return;
+      root.classList.remove('is-dragging');
+      if (ptrs.size) begin(); else start = null;
+    };
+    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+    // A drag must not also count as a click on the ward under the pointer.
+    svg.addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+
+    stage.addEventListener('wheel', (e) => {
+      if (!onMap(e.target)) return;
+      const pinch = e.ctrlKey || e.metaKey; // trackpad pinches arrive as Ctrl + wheel
+      e.preventDefault(); cancelAnimationFrame(anim); userView = true;
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      const [px, py] = local(e);
+      setVB(zoomAt(Math.exp(dy * (pinch ? 0.01 : 0.0015)), px, py));
+    }, { passive: false });
+
+    // Buttons and keys
+    const zoomBy = (factor: number) => { userView = true; const f = freeArea(); animateTo(zoomAt(factor, f.l + f.w / 2, f.t + f.h / 2)); };
+    root.querySelectorAll<HTMLButtonElement>('[data-zoom-step]').forEach((b) => b.addEventListener('click', () => zoomBy(+b.dataset.zoomStep! > 0 ? 1 / 1.6 : 1.6)));
+    root.querySelector('[data-zoom-fit]')?.addEventListener('click', () => { userView = false; animateTo(targetFor(state.ward)); });
+    root.querySelector<HTMLElement>('[data-zoom]')?.addEventListener('keydown', (e) => {
+      const step = 0.15; const k: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+      if (k[e.key]) { e.preventDefault(); userView = true; const [dx, dy] = k[e.key]; animateTo(clamp([vb[0] + dx * vb[2], vb[1] + dy * vb[3], vb[2], vb[3]])); }
+      else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomBy(1 / 1.6); }
+      else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomBy(1.6); }
+    });
 
     // ---- filtering ----
     const visible = () => all.filter((m) =>
@@ -347,7 +461,7 @@ const uid = `mmap-${variant}`;
 
     function chooseWard(w: string | null, focusPanel = false) {
       if (!isFull && mobile() && w) { location.href = `/through-our-eyes?ward=${encodeURIComponent(w)}`; return; }
-      state.ward = w; state.current = ''; state.shown = PAGE;
+      state.ward = w; state.current = ''; state.shown = PAGE; userView = false;
       render(true); announce();
       if (focusPanel) P('title').focus({ preventScroll: true });
     }
@@ -376,10 +490,13 @@ const uid = `mmap-${variant}`;
       state.current = list[(i + +b.dataset.step! + list.length) % list.length].id; render(false);
     }));
 
-    setVB(targetFor(state.ward));
     render(false);
+    setVB(targetFor(state.ward));
     if (state.current) D('title').focus({ preventScroll: true });
-    new ResizeObserver(() => { cancelAnimationFrame(anim); setVB(targetFor(state.ward)); }).observe(stage);
+    new ResizeObserver(() => { cancelAnimationFrame(anim); setVB(userView ? clamp([vb[0], vb[1], vb[2], vb[2] * stage.clientHeight / W()]) : targetFor(state.ward)); }).observe(stage);
+    // The bottom sheet grows and shrinks with its content, so keep the map clear of it.
+    let panelH = panel.offsetHeight;
+    new ResizeObserver(() => { const h = panel.offsetHeight; if (h !== panelH) { panelH = h; if (!userView) animateTo(targetFor(state.ward)); } }).observe(panel);
     window.addEventListener('scroll', placeBadges, { passive: true });
   });
 </script>
@@ -495,6 +612,12 @@ const uid = `mmap-${variant}`;
   .mmap__legend .mono { font-size: 11px; text-transform: uppercase; letter-spacing: .03em; }
   .mmap__legend i { width: 12px; height: 12px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(17, 17, 17, .25); }
   .mmap--full .mmap__legend { left: 28px; bottom: 100px; }
+  /* Drag, scroll and pinch */
+  .mmap__svg :global(svg) { cursor: grab; touch-action: none; }
+  .mmap.is-dragging .mmap__svg :global(svg), .mmap.is-dragging .mmap__svg :global([data-ward]) { cursor: grabbing; }
+  .mmap__zoom { position: absolute; bottom: 32px; right: 448px; display: flex; flex-direction: column; gap: 8px; z-index: 2; }
+  .mmap--full .mmap__zoom { bottom: 28px; right: 484px; }
+  .mmap__zoom .icon-btn { width: 40px; height: 40px; color: var(--ink); box-shadow: 0 4px 16px rgba(26, 13, 0, .12); cursor: pointer; }
   .mmap__hint { position: absolute; left: 32px; bottom: 32px; background: var(--white); border-radius: 999px; padding: 16px 24px; font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: .03em; text-transform: uppercase; }
 
   /* ---- full (Through Our Eyes) ---- */
@@ -509,6 +632,8 @@ const uid = `mmap-${variant}`;
   @media (max-width: 1100px) and (min-width: 761px) {
     .panel, .mmap--teaser .panel { width: 340px; }
     .mmap__chips { max-width: calc(100% - 420px); }
+    .mmap__zoom { right: 388px; }
+    .mmap--full .mmap__zoom { right: 384px; }
     .detail__photo { height: 180px; }
     .mmap__scrubber { gap: 16px; }
     .mmap__scrubber span:nth-child(even) { display: none; }
@@ -516,7 +641,7 @@ const uid = `mmap-${variant}`;
 
   @media (max-width: 760px) {
     .mmap__stage { border-radius: 20px; height: auto; min-height: 0; aspect-ratio: 358 / 260; }
-    .mmap--teaser .panel, .mmap__chips, .mmap__hint, .mmap__legend { display: none; }
+    .mmap--teaser .panel, .mmap__chips, .mmap__hint, .mmap__legend, .mmap__zoom { display: none; }
 
     .mmap--full .mmap__filterbar { display: none; }
     .mmap--full .mmap__stage-wrap { padding: 0; }
