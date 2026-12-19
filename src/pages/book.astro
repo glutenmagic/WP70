@@ -118,7 +118,7 @@ const gallery = [
 
 <style>
   .bhero { position: relative; height: calc(900 * var(--u)); min-height: 640px; overflow: hidden; }
-  .bhero__title { position: relative; z-index: 2; padding-top: calc(32 * var(--u)); font-weight: 700; font-size: calc(250 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
+  .bhero__title { position: relative; z-index: 2; padding-top: var(--page-top); font-weight: 700; font-size: calc(212 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; white-space: normal; overflow-wrap: break-word; text-wrap: balance; }
   .bhero__squiggle { position: absolute; left: 0; top: calc(320 * var(--u)); width: calc(1400 * var(--u)); height: calc(560 * var(--u)); max-width: none; pointer-events: none; }
   .bhero__copy { position: absolute; left: var(--gutter); top: calc(400 * var(--u)); width: calc(560 * var(--u)); min-width: 380px; display: flex; flex-direction: column; gap: 32px; z-index: 2; }
   .bhero__copy p { font-weight: 500; font-size: calc(22.1 * var(--u)); line-height: 1.35; letter-spacing: -.01em; }
@@ -197,7 +197,7 @@ const gallery = [
   }
   @media (max-width: 760px) {
     .bhero { height: auto; min-height: 0; padding-bottom: 32px; display: flex; flex-direction: column; gap: 24px; }
-    .bhero__title { padding-top: 8px; font-size: calc(92 * var(--u)); }
+    .bhero__title { font-size: calc(80 * var(--u)); }
     .bhero__squiggle { top: 200px; width: 160%; height: auto; }
     .bhero__copy { position: relative; left: auto; top: auto; width: auto; min-width: 0; gap: 24px; }
     .bhero__copy p { font-size: 17px; }

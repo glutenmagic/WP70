@@ -196,7 +196,7 @@ const events = [
 
 <style>
   /* Hero */
-  .hero { padding-top: calc(40 * var(--u)); }
+  .hero { padding-top: var(--page-top); }
   .hero__title { display: flex; flex-direction: column; font-weight: 700; }
   .hero__line1 { font-size: calc(159 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; white-space: nowrap; }
   .hero__line2 { font-weight: 600; font-size: calc(280 * var(--u)); line-height: .95; letter-spacing: -.03em; color: var(--blue); white-space: nowrap; }
@@ -320,7 +320,6 @@ const events = [
   }
 
   @media (max-width: 760px) {
-    .hero { padding-top: 8px; }
     .hero__line1 { font-size: calc(76 * var(--u)); line-height: .96; white-space: normal; width: 6ch; }
     .hero__line2 { font-size: calc(105 * var(--u)); white-space: normal; width: 5ch; }
     .hero__collage { height: auto; display: flex; flex-direction: column; }

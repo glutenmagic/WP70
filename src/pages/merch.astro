@@ -119,9 +119,9 @@ const info = [
 </script>
 
 <style>
-  .mhead { padding-top: 40px; padding-bottom: 32px; display: flex; flex-direction: column; gap: 32px; }
+  .mhead { padding-top: var(--page-top); padding-bottom: 32px; display: flex; flex-direction: column; gap: 32px; }
   .mhead__row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; }
-  .mhead__title { overflow-wrap: anywhere; font-weight: 700; font-size: calc(206 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
+  .mhead__title { font-weight: 700; font-size: calc(176 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; white-space: normal; overflow-wrap: break-word; text-wrap: balance; }
   .mhead__intro { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; width: min(480px, 100%); }
   .mhead__intro p { font-weight: 500; font-size: calc(20.2 * var(--u)); line-height: 1.35; letter-spacing: -.01em; }
   .mfilter { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -178,9 +178,9 @@ const info = [
     .bundle__b { left: 330px; top: 160px; width: 220px; height: 220px; }
   }
   @media (max-width: 760px) {
-    .mhead { padding-top: 8px; padding-bottom: 24px; gap: 24px; }
+    .mhead { padding-bottom: 24px; gap: 24px; }
     .mhead__row { flex-direction: column; align-items: flex-start; gap: 16px; }
-    .mhead__title { font-size: calc(98 * var(--u)); }
+    .mhead__title { font-size: calc(80 * var(--u)); }
     .mhead__intro { width: auto; gap: 16px; }
     .mhead__intro p { font-size: 16px; }
     .mfilter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); }
