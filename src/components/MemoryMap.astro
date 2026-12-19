@@ -201,17 +201,43 @@ const uid = `mmap-${variant}`;
       };
       anim = requestAnimationFrame(step);
     };
+    // Fit a box of map units into the part of the stage that no overlay covers (chips, top bar,
+    // legend, scrubber, side panel or bottom sheet), so the whole island is always in view.
+    const landEl = svg.querySelector<SVGGraphicsElement>('.map-coast__line');
+    const landBox = (() => {
+      const b = landEl?.getBBox();
+      if (b && b.width) return { x: b.x, y: b.y, w: b.width, h: b.height };
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      wardPaths.forEach((p) => { const r = p.getBBox(); x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.width); y1 = Math.max(y1, r.y + r.height); });
+      return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    })();
+    const freeArea = () => {
+      const sr = stage.getBoundingClientRect(); const W = sr.width, H = sr.height;
+      let top = 0, bottom = 0, right = 0;
+      const rect = (sel: string) => { const el = root.querySelector<HTMLElement>(sel); const r = el?.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? r : null; };
+      for (const sel of ['.mmap__chips', '.mmap__topbar', '.mmap__mchips']) { const r = rect(sel); if (r) top = Math.max(top, r.bottom - sr.top); }
+      for (const sel of ['.mmap__legend', '.mmap__scrubber']) { const r = rect(sel); if (r) bottom = Math.max(bottom, sr.bottom - r.top); }
+      const pr = rect('[data-panel]');
+      if (pr) { if (pr.width < W * 0.7) right = Math.max(right, sr.right - pr.left); else bottom = Math.max(bottom, sr.bottom - pr.top); }
+      const pad = mobile() ? 12 : 24;
+      const l = pad, t = top + pad, r = W - right - pad, b = H - bottom - pad;
+      // If overlays leave too little room, fall back to the whole stage rather than a sliver.
+      if (r - l < W * 0.2 || b - t < H * 0.2) return { W, H, l: pad, t: pad, w: W - 2 * pad, h: H - 2 * pad };
+      return { W, H, l, t, w: r - l, h: b - t };
+    };
+    const fit = (box: { x: number; y: number; w: number; h: number }) => {
+      const f = freeArea(); if (!f.W || !f.H) return FULL.slice();
+      const s = Math.min(f.w / box.w, f.h / box.h); // screen px per map unit
+      const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+      return [cx - (f.l + f.w / 2) / s, cy - (f.t + f.h / 2) / s, f.W / s, f.H / s];
+    };
     const targetFor = (ward: string | null) => {
-      const r = stage.getBoundingClientRect(); const aspect = r.width / r.height;
-      if (!isFull) {
-        if (mobile()) return [40, 80, 940, 940 / aspect];
-        const w = 1388; return [0, -153, w, w / aspect];
-      }
-      if (!ward) { const w = mobile() ? 900 : 1300; const h = w / aspect; return [mobile() ? 50 : 160, 323 - h / 2, w, h]; }
-      const p = wardPaths.get(ward); let cx = 500, cy = 323;
-      if (p) { const b = p.getBBox(); cx = b.x + b.width / 2; cy = b.y + b.height / 2; }
-      const w = mobile() ? 300 : 648; const h = w / aspect;
-      return mobile() ? [cx - w / 2, cy - h * 0.3, w, h] : [cx - w * 0.33, cy - h * 0.5, w, h];
+      const p = isFull && ward ? wardPaths.get(ward) : null;
+      if (!p) return fit(landBox);
+      // Zoom to the ward with room around it, but never closer than about a third of the island.
+      const b = p.getBBox(); const m = Math.max(b.width, b.height) * 0.6;
+      const w = Math.max(b.width + m, landBox.w * 0.3), h = Math.max(b.height + m, landBox.h * 0.3);
+      return fit({ x: b.x + b.width / 2 - w / 2, y: b.y + b.height / 2 - h / 2, w, h });
     };
 
     // ---- filtering ----
@@ -376,10 +402,13 @@ const uid = `mmap-${variant}`;
       state.current = list[(i + +b.dataset.step! + list.length) % list.length].id; render(false);
     }));
 
-    setVB(targetFor(state.ward));
     render(false);
+    setVB(targetFor(state.ward));
     if (state.current) D('title').focus({ preventScroll: true });
     new ResizeObserver(() => { cancelAnimationFrame(anim); setVB(targetFor(state.ward)); }).observe(stage);
+    // The bottom sheet grows and shrinks with its content, so keep the map clear of it.
+    let panelH = panel.offsetHeight;
+    new ResizeObserver(() => { const h = panel.offsetHeight; if (h !== panelH) { panelH = h; animateTo(targetFor(state.ward)); } }).observe(panel);
     window.addEventListener('scroll', placeBadges, { passive: true });
   });
 </script>
