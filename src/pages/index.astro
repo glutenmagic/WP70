@@ -38,7 +38,7 @@ const events = [
   <!-- Hero -->
   <section class="hero wrap">
     <h1 class="hero__title">
-      <span class="hero__line1">Seventy years.</span>
+      <span class="hero__line1">Seventy years</span>
       <span class="hero__line2 serif">Still building.</span>
     </h1>
     <div class="hero__collage">
@@ -198,9 +198,10 @@ const events = [
   /* Hero */
   .hero { padding-top: var(--page-top); }
   .hero__title { display: flex; flex-direction: column; font-weight: 700; }
-  .hero__line1 { font-size: calc(159 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; white-space: nowrap; }
+  .hero__line1 { font-size: calc(112 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; white-space: nowrap; }
   .hero__line2 { font-weight: 600; font-size: calc(280 * var(--u)); line-height: .95; letter-spacing: -.03em; color: var(--blue); white-space: nowrap; }
-  .hero__collage { position: relative; height: calc(620 * var(--u)); }
+  .hero__collage { position: relative; height: calc(620 * var(--u)); margin-top: calc(48 * var(--u)); }
+  /* margin-top keeps the descender of "building." clear of the top photo */
   .hero__squiggle { position: absolute; pointer-events: none; }
   .hero__squiggle--d { left: calc(-80 * var(--u)); top: calc(97 * var(--u)); width: calc(1500 * var(--u)); height: calc(620 * var(--u)); max-width: none; }
   .hero__squiggle--m { display: none; }
@@ -320,9 +321,9 @@ const events = [
   }
 
   @media (max-width: 760px) {
-    .hero__line1 { font-size: calc(76 * var(--u)); line-height: .96; white-space: normal; width: 6ch; }
-    .hero__line2 { font-size: calc(105 * var(--u)); white-space: normal; width: 5ch; }
-    .hero__collage { height: auto; display: flex; flex-direction: column; }
+    .hero__line1 { font-size: calc(40 * var(--u)); line-height: .96; }
+    .hero__line2 { font-size: calc(64 * var(--u)); }
+    .hero__collage { height: auto; display: flex; flex-direction: column; margin-top: 0; }
     .hero__squiggle--d { display: none; }
     .hero__squiggle--m { display: block; left: -60px; top: 60px; width: 520px; height: 300px; max-width: none; }
     .hero__p--voiddeck { left: -6px; top: 38px; width: 200px; height: 250px; padding: 8px; --r: 5deg; }
