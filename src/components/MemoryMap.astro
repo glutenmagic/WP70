@@ -131,6 +131,7 @@ const uid = `mmap-${variant}`;
 
   const FULL: [number, number, number, number] = [0, -10, 1000, 666];
   const PAGE = 24;
+  const COAST_GLOW = 14; // half the 28px outer coastline ring in global.css
   const ease = (t: number) => 1 - Math.pow(1 - t, 3);
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
   const plural = (n: number) => `${n} ${n === 1 ? 'memory' : 'memories'}`;
@@ -219,7 +220,8 @@ const uid = `mmap-${variant}`;
       for (const sel of ['.mmap__legend', '.mmap__scrubber']) { const r = rect(sel); if (r) bottom = Math.max(bottom, sr.bottom - r.top); }
       const pr = rect('[data-panel]');
       if (pr) { if (pr.width < W * 0.7) right = Math.max(right, sr.right - pr.left); else bottom = Math.max(bottom, sr.bottom - pr.top); }
-      const pad = mobile() ? 12 : 24;
+      // Clear space between the outer coastline glow (14px past the coast) and any edge or overlay.
+      const pad = (mobile() ? 24 : 48) + COAST_GLOW;
       const l = pad, t = top + pad, r = W - right - pad, b = H - bottom - pad;
       // If overlays leave too little room, fall back to the whole stage rather than a sliver.
       if (r - l < W * 0.2 || b - t < H * 0.2) return { W, H, l: pad, t: pad, w: W - 2 * pad, h: H - 2 * pad };
