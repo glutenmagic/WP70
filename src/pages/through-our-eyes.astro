@@ -36,8 +36,8 @@ const tone = (y: number) => (y % 3 === 0 ? 'tag--sun' : y % 3 === 1 ? 'tag--blue
 </Base>
 
 <style>
-  .thead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 40px; padding-top: 40px; padding-bottom: 40px; }
-  .thead__title { font-weight: 700; font-size: calc(154 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; white-space: nowrap; }
+  .thead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 40px; padding-top: var(--page-top); padding-bottom: 40px; }
+  .thead__title { font-weight: 700; font-size: calc(132 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; white-space: normal; overflow-wrap: break-word; text-wrap: balance; }
   .thead__intro { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
   .thead__intro p { width: auto; max-width: 480px; font-weight: 500; font-size: 20.2px; line-height: 1.35; letter-spacing: -.01em; }
   .latest { padding-top: calc(120 * var(--u)); padding-bottom: 80px; display: flex; flex-direction: column; gap: 40px; }
@@ -60,8 +60,8 @@ const tone = (y: number) => (y % 3 === 0 ? 'tag--sun' : y % 3 === 1 ? 'tag--blue
     .latest__grid { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 760px) {
-    .thead { flex-direction: column; align-items: stretch; gap: 16px; padding-top: 8px; padding-bottom: 24px; }
-    .thead__title { font-size: calc(64 * var(--u)); white-space: normal; overflow-wrap: anywhere; }
+    .thead { flex-direction: column; align-items: stretch; gap: 16px; padding-bottom: 24px; }
+    .thead__title { font-size: calc(56 * var(--u)); }
     .thead__intro p { width: auto; font-size: 15px; }
     .latest { padding-top: 56px; gap: 24px; }
     .latest__head { flex-direction: column; align-items: flex-start; }

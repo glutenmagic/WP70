@@ -25,9 +25,11 @@
 
   --u: min(1px, calc(100vw / 1440));
   --gutter: calc(40 * var(--u));
+  /* Space between the floating nav and the first section of every page */
+  --page-top: 80px;
 }
 @media (max-width: 760px) {
-  :root { --u: calc(100vw / 390); --gutter: calc(16 * var(--u)); }
+  :root { --u: calc(100vw / 390); --gutter: calc(16 * var(--u)); --page-top: 32px; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }

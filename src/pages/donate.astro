@@ -104,8 +104,8 @@ const faqs = [
 </script>
 
 <style>
-  .dhead { padding-top: 40px; padding-bottom: 24px; }
-  .dhead__title { font-weight: 700; font-size: calc(309 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; }
+  .dhead { padding-top: var(--page-top); padding-bottom: 24px; }
+  .dhead__title { font-weight: 700; font-size: calc(264 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; white-space: normal; overflow-wrap: break-word; text-wrap: balance; }
 
   .dbody { padding-top: 24px; padding-bottom: 40px; display: flex; gap: 40px; align-items: flex-start; }
   .dbody__left { width: calc(560 * var(--u)); flex: none; display: flex; flex-direction: column; gap: 32px; }
@@ -161,8 +161,8 @@ const faqs = [
     .dcard { width: 100%; }
   }
   @media (max-width: 760px) {
-    .dhead { padding-top: 8px; padding-bottom: 8px; }
-    .dhead__title { font-size: calc(104 * var(--u)); }
+    .dhead { padding-bottom: 8px; }
+    .dhead__title { font-size: calc(72 * var(--u)); }
     .dbody { flex-direction: column; gap: 24px; }
     .dbody__left { width: 100%; gap: 8px; }
     .dbody__lede { font-size: 17px; }

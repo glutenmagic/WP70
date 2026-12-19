@@ -57,8 +57,8 @@ const moments = [
 </Base>
 
 <style>
-  .ahero { padding-top: 40px; padding-bottom: 40px; }
-  .ahero__title { font-weight: 700; font-size: calc(228 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; white-space: nowrap; }
+  .ahero { padding-top: var(--page-top); padding-bottom: 40px; }
+  .ahero__title { font-weight: 700; font-size: calc(196 * var(--u)); line-height: .94; letter-spacing: -.03em; text-transform: uppercase; white-space: normal; overflow-wrap: break-word; text-wrap: balance; }
   .ahero__collage { position: relative; height: calc(520 * var(--u)); min-height: 400px; }
   .ahero__squiggle { position: absolute; left: calc(-40 * var(--u)); top: calc(20 * var(--u)); width: calc(1400 * var(--u)); height: calc(520 * var(--u)); max-width: none; pointer-events: none; }
   .ahero__intro { position: absolute; left: 0; top: calc(60 * var(--u)); display: flex; flex-direction: column; gap: 24px; align-items: flex-start; z-index: 2; }
@@ -86,8 +86,7 @@ const moments = [
   .why__p--letterbox { left: calc(1153 * var(--u)); top: calc(397 * var(--u)); width: calc(260 * var(--u)); height: calc(320 * var(--u)); }
 
   @media (max-width: 760px) {
-    .ahero { padding-top: 8px; }
-    .ahero__title { font-size: calc(76 * var(--u)); }
+    .ahero__title { font-size: calc(72 * var(--u)); }
     .ahero__collage { height: auto; min-height: 0; display: flex; flex-direction: column; }
     .ahero__squiggle { left: -40px; top: 280px; width: 560px; height: 210px; }
     .ahero__intro { position: relative; top: auto; order: 2; margin-top: 24px; }
