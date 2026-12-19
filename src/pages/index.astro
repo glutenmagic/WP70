@@ -389,8 +389,8 @@ const events = [
     .events__body { flex-direction: column; gap: 16px; }
     .events__label { width: auto; font-size: 12px; }
     .erow { flex-wrap: wrap; gap: 16px; padding: 24px 0; }
-    .erow__photo { width: 100px; height: 80px; }
-    .erow__copy { min-width: 0; flex-basis: calc(100% - 114px); }
+    .erow__photo { width: 100%; height: auto; aspect-ratio: 22 / 15; }
+    .erow__copy { min-width: 0; flex-basis: 100%; }
     .erow__copy h3 { font-size: 16px; }
   }
 </style>
