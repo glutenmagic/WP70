@@ -173,8 +173,16 @@ main p a:not([class]):hover { color: var(--blue); text-decoration-thickness: 2px
 
 /* ---------- Printed-map texture (all maps) ---------- */
 .map-coast path, .map-coast use { fill: none; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
-.map-coast__ring2 { stroke: rgba(255, 255, 255, .22); stroke-width: 28; }
-.map-coast__ring1 { stroke: rgba(255, 255, 255, .4); stroke-width: 12; }
+/* No glow around the coast (Jeremy, Dec 2026): the halftone sea does that job. */
+.map-coast__ring2, .map-coast__ring1 { display: none; }
+/* Halftone sea: a fine dot screen; src/scripts/halftone-sea.ts adds bigger dots along the coast. */
+.map-sea {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle, rgba(58, 64, 176, .2) 1.1px, transparent 1.7px), radial-gradient(circle, rgba(58, 64, 176, .2) 1.1px, transparent 1.7px);
+  background-size: 8px 8px; background-position: 0 0, 4px 4px;
+}
+.map-sea__band { fill-opacity: 1; }
+[id$="-dots"] circle { fill: rgba(58, 64, 176, .32); }
 .map-coast__line { stroke: #3a40b0; stroke-width: 3; }
 [data-ward] { shape-rendering: geometricPrecision; stroke-linejoin: round; }
 .map-grain {
